@@ -1,0 +1,32 @@
+{
+  "id": "disk-cleaner",
+  "name": "安全清理磁盘",
+  "version": "1.1.0",
+  "kind": "command",
+  "runtime": "builtin",
+  "category": "磁盘清理",
+  "icon": "internaldrive",
+  "summary": "离线安全回收旧开发缓存与已合并的临时 Git worktree（含进程与占用检查）",
+  "description": "免安装内置安全磁盘清理引擎：带进程占用、Git 合并状态、年龄与依赖四重检查。默认先预览可回收项目，确认无误后再执行清理，不联网、无后台常驻。",
+  "source": "official",
+  "audience": "owner",
+  "actions": [
+    {
+      "id": "preview",
+      "label": "预览可清理项（安全）",
+      "icon": "magnifyingglass",
+      "style": "primary",
+      "script": "run.sh",
+      "args": []
+    },
+    {
+      "id": "apply",
+      "label": "执行安全清理",
+      "icon": "sparkles",
+      "style": "destructive",
+      "script": "run.sh",
+      "args": ["--apply"],
+      "confirmMessage": "确认执行安全磁盘清理吗？将清理符合规则的旧缓存与已登记结束的 worktree。"
+    }
+  ]
+}

@@ -1,0 +1,2017 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>JoshBox for Windows</title>
+<link rel="stylesheet" href="./tokens.css" />
+<style>
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; height: 100%; overflow: hidden;
+    background: var(--canvas); color: var(--text);
+    font-family: "Segoe UI", "Microsoft YaHei UI", -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 13px; user-select: none;
+  }
+  .shell-root {
+    display: flex; flex-direction: column; height: 100vh; width: 100vw; overflow: hidden;
+    background: var(--canvas);
+  }
+  .viewport-stage {
+    flex: 1; min-height: 0; width: 100%; display: flex; flex-direction: column;
+    overflow: hidden; position: relative; background: var(--canvas);
+  }
+  .app-frame-wrap {
+    flex: 1; min-height: 0; width: 100%; display: flex; overflow: hidden;
+  }
+  .app { display: flex; flex: 1; min-height: 0; width: 100%; height: 100%; background: var(--canvas); overflow: hidden; position: relative; }
+
+  .sidebar {
+    width: 226px; background: var(--sidebar);
+    border-right: 1px solid var(--divider);
+    display: flex; flex-direction: column; flex-shrink: 0; overflow: hidden;
+  }
+  .sidebar-resizer {
+    width: 5px; margin-left: -3px; margin-right: -2px; cursor: col-resize;
+    flex-shrink: 0; z-index: 20; transition: background .15s;
+  }
+  .sidebar-resizer:hover, .sidebar-resizer.dragging { background: var(--resizer-active); }
+  .sidebar.collapsed { width: 66px !important; }
+  .sidebar.collapsed .sb-text,
+  .sidebar.collapsed .brand h1,
+  .sidebar.collapsed .brand .badge,
+  .sidebar.collapsed .nav-section,
+  .sidebar.collapsed .sb-hint,
+  .sidebar.collapsed #ver-label,
+  .sidebar.collapsed .account-email { display: none !important; }
+  .sidebar.collapsed .brand { padding: 14px 0 8px; justify-content: center; }
+  .sidebar.collapsed .nav { padding: 4px 8px; }
+  .sidebar.collapsed .nav-item { justify-content: center; padding: 9px 0; gap: 0; }
+  .sidebar.collapsed .account-btn { justify-content: center; padding: 10px 0; }
+  .sidebar.collapsed .footer-bar { flex-direction: column; gap: 4px; padding: 6px 0; }
+  .sidebar.hidden-sb { display: none !important; }
+  .sidebar.drawer-open {
+    display: flex !important; position: absolute; left: 0; top: 0; bottom: 0;
+    width: 220px !important; z-index: 45; box-shadow: var(--drawer-shadow);
+  }
+  .drawer-mask {
+    position: absolute; inset: 0; background: var(--drawer-mask-bg); z-index: 40;
+  }
+  .compact-topbar {
+    display: flex; align-items: center; gap: 8px; padding: 7px 12px;
+    background: var(--sidebar); border-bottom: 1px solid var(--divider);
+  }
+  .brand {
+    padding: 18px 14px 12px 16px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .brand h1 { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -0.3px; white-space: nowrap; }
+  .brand .badge {
+    font-size: 10px; font-weight: 600; color: var(--cyan);
+    background: var(--cyan-soft); padding: 2px 7px; border-radius: 999px; white-space: nowrap;
+  }
+  .nav { padding: 4px 10px; flex: 1; overflow-y: auto; overflow-x: hidden; }
+  .nav-item {
+    display: flex; align-items: center; gap: 9px;
+    padding: 8px 10px; border-radius: 8px; cursor: pointer;
+    color: var(--nav-fg); margin-bottom: 4px;
+    transition: background .15s; white-space: nowrap; overflow: hidden;
+  }
+  .nav-item .sb-text { flex: 1; overflow: hidden; text-overflow: ellipsis; }
+  .nav-count { font-size: 10.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .nav-item:hover { background: var(--nav-hover); color: var(--text-strong); }
+  .nav-item.active { background: var(--nav-active); color: var(--text-strong); font-weight: 600; }
+  .nav-sep { height: 1px; background: var(--divider-strong); margin: 10px 8px; }
+  .nav-section { font-size: 11px; color: var(--muted); padding: 4px 10px 6px; }
+  .sidebar-footer { border-top: 1px solid var(--divider-strong); }
+  .account-btn {
+    width: 100%; background: transparent; border: 0; color: var(--text);
+    display: flex; align-items: center; gap: 8px; padding: 10px 14px;
+    cursor: pointer; text-align: left; font-size: 12px;
+  }
+  .account-btn:hover { background: var(--account-hover); }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--dot-offline); flex-shrink: 0; }
+  .dot.online { background: var(--green); }
+  .account-email { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .footer-bar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 8px 14px; border-top: 1px solid var(--divider-subtle);
+    color: var(--muted); font-size: 11.5px;
+  }
+  .icon-btn {
+    background: transparent; border: 0; color: var(--muted); cursor: pointer;
+    padding: 4px 6px; border-radius: 6px; font-size: 12px;
+  }
+  .icon-btn:hover { color: var(--text-strong); background: var(--icon-btn-hover); }
+
+  .main { flex: 1; display: flex; flex-direction: column; min-width: 0; overflow: hidden; }
+  .header {
+    padding: 16px 20px 12px;
+    border-bottom: 1px solid var(--divider-subtle);
+    display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  }
+  .header-title { font-size: 15px; font-weight: 600; }
+  .header-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+  .spacer { flex: 1; }
+  .btn {
+    border: 1px solid var(--border); background: var(--btn-bg);
+    color: var(--text); padding: 6px 12px; border-radius: 7px; cursor: pointer;
+    font-size: 12px; font-weight: 500; display: inline-flex; align-items: center; gap: 6px;
+    transition: background .15s, border-color .15s;
+  }
+  .btn:hover:not(:disabled) { background: var(--btn-hover); border-color: var(--border-strong); }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+  .btn-primary {
+    background: var(--btn-primary-bg); border-color: var(--btn-primary-border); color: var(--text-on-accent);
+  }
+  .btn-primary:hover:not(:disabled) { background: var(--btn-primary-hover); }
+  .btn-danger { color: var(--red); border-color: var(--btn-danger-border); }
+  .btn-danger:hover:not(:disabled) { background: var(--btn-danger-hover); }
+  .btn-sm { padding: 4px 9px; font-size: 11.5px; }
+
+  .composer {
+    padding: 10px 20px; border-bottom: 1px solid var(--divider-subtle);
+    display: flex; gap: 10px; align-items: center; flex-wrap: wrap;
+  }
+  .input {
+    background: var(--input-bg); border: 1px solid var(--border);
+    color: var(--text); padding: 8px 12px; border-radius: 8px; outline: none;
+    font-size: 13px; flex: 1; min-width: 140px; font-family: inherit;
+  }
+  .input:focus { border-color: var(--focus-ring); }
+  .banner {
+    padding: 7px 20px; font-size: 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .banner.ok { background: var(--banner-ok-bg); color: var(--banner-ok-fg); }
+  .banner.err { background: var(--banner-err-bg); color: var(--banner-err-fg); }
+  .banner.info-sync { background: var(--login-prompt-bg); border-bottom: 1px solid var(--divider); }
+  .filter-bar {
+    padding: 8px 20px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+  }
+  .pill {
+    padding: 4px 10px; border-radius: 999px; font-size: 12px; color: var(--muted);
+    cursor: pointer; background: transparent; border: 0;
+  }
+  .pill.active { background: var(--pill-active-bg); color: var(--text-strong); font-weight: 600; }
+  .search-mini { width: 170px; flex: none; padding: 5px 10px; font-size: 12px; }
+
+  .scroll { flex: 1; overflow-y: auto; padding: 12px 20px 24px; }
+  .empty {
+    height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; color: var(--muted); gap: 10px; padding: 30px;
+  }
+  .empty h3 { margin: 0; color: var(--text); font-size: 16px; }
+  .empty p { margin: 0; max-width: 420px; line-height: 1.6; }
+
+  .clip-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 12px; padding: 12px 14px; margin-bottom: 10px;
+    box-shadow: var(--card-shadow);
+    transition: border-color .15s, background .15s;
+  }
+  .clip-card:hover { background: var(--card-hover); border-color: var(--border-hover); }
+  .clip-card.copied { border-color: var(--green-copied-border) !important; background: var(--green-copied-bg) !important; }
+  .clip-split { display: flex; flex: 1; min-height: 0; overflow: hidden; }
+  .fav-pane {
+    width: 264px; min-width: 210px; max-width: 360px; flex-shrink: 0;
+    display: flex; flex-direction: column; border-right: 1px solid var(--divider);
+    background: var(--fav-pane-bg);
+  }
+  .clip-compact-switch {
+    display: none; align-items: center; gap: 6px; padding: 7px 12px;
+    border-bottom: 1px solid var(--divider); background: var(--fav-pane-bg);
+  }
+  .clip-split.right-collapsed { flex-direction: column; }
+  .clip-split.right-collapsed .clip-compact-switch { display: flex; }
+  .clip-split.right-collapsed .fav-head { display: none; }
+  .clip-split.right-collapsed .fav-pane {
+    width: 100% !important; max-width: none !important; min-width: 0 !important;
+    border-right: 0; flex: 1; min-height: 0;
+  }
+  .clip-split.right-collapsed[data-compact-tab="favorites"] .recent-pane { display: none !important; }
+  .clip-split.right-collapsed[data-compact-tab="recent"] .fav-pane { display: none !important; }
+  .fav-head {
+    padding: 10px 12px 8px; display: flex; align-items: center; gap: 6px;
+    border-bottom: 1px solid var(--divider);
+  }
+  .fav-scroll { flex: 1; overflow-y: auto; padding: 10px 12px 18px; }
+  .fav-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 10px; padding: 10px; margin-bottom: 8px; cursor: pointer;
+    transition: border-color .14s, background .14s;
+  }
+  .fav-card:hover { background: var(--card-hover); border-color: var(--border-strong); }
+  .fav-card.copied { border-color: var(--green-copied-border) !important; background: var(--green-copied-bg) !important; }
+  .fav-title { font-size: 12px; font-weight: 600; margin-bottom: 4px; color: var(--text); }
+  .fav-body {
+    font-size: 12.5px; line-height: 1.45; color: var(--text);
+    display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical;
+    overflow: hidden; white-space: pre-wrap; word-break: break-word;
+  }
+  .fav-foot { display: flex; align-items: center; gap: 6px; margin-top: 7px; }
+  .btn-fav-active { color: var(--orange) !important; border-color: var(--orange-fav-border) !important; background: var(--orange-fav-bg) !important; }
+  .textarea {
+    width: 100%; min-height: 132px; resize: vertical;
+    background: var(--input-bg); border: 1px solid var(--border);
+    color: var(--text); padding: 9px 11px; border-radius: 8px; outline: none;
+    font-size: 13px; font-family: inherit; line-height: 1.5;
+  }
+  .textarea:focus { border-color: var(--focus-ring); }
+  .clip-head { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+  .tag {
+    font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px;
+  }
+  .tag.image { color: var(--cyan); background: var(--cyan-tag-bg); }
+  .tag.text { color: var(--green); background: var(--green-tag-bg); }
+  .tag.file { color: var(--purple); background: var(--purple-tag-bg); }
+  .meta { color: var(--muted); font-size: 11.5px; }
+  .text-box {
+    background: var(--preview-bg); color: var(--text); border-radius: 8px; padding: 10px 12px;
+    white-space: pre-wrap; word-break: break-word; max-height: 160px; overflow-y: auto;
+    line-height: 1.5; user-select: text; font-size: 13px;
+  }
+  .img-row { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+  .thumb-box {
+    width: 220px; height: 130px; border-radius: 8px; background: var(--thumb-bg);
+    display: flex; align-items: center; justify-content: center; overflow: hidden;
+    cursor: pointer; flex-shrink: 0; color: var(--muted); font-size: 11.5px;
+  }
+  .thumb-box img { max-width: 100%; max-height: 100%; object-fit: contain; }
+  .file-box {
+    display: flex; align-items: center; gap: 12px; padding: 10px 12px;
+    background: var(--file-box-bg); color: var(--text); border-radius: 8px;
+  }
+  .file-ico {
+    width: 40px; height: 40px; border-radius: 9px; background: var(--purple-tag-bg);
+    color: var(--purple); display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 13px;
+  }
+
+  /* Windows Tools Grid */
+  .tool-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
+    gap: 14px; margin-bottom: 18px;
+  }
+  .tool-card {
+    background: linear-gradient(120deg, var(--tool-card-grad-start), var(--tool-card-grad-end));
+    border: 1px solid var(--cyan-border); border-radius: 12px;
+    box-shadow: var(--card-shadow);
+    padding: 14px; cursor: pointer; transition: transform .12s, border-color .15s, background .15s;
+  }
+  .tool-card:hover {
+    border-color: var(--cyan-border-hover);
+    background: linear-gradient(120deg, var(--tool-card-hover-start), var(--tool-card-hover-end));
+  }
+  .tool-card h4 { margin: 0 0 6px; font-size: 14px; color: var(--text-strong); }
+  .tool-card p { margin: 0; font-size: 12px; color: var(--muted); line-height: 1.5; }
+  .app-sec-title {
+    display: flex; align-items: center; gap: 8px; margin: 4px 0 10px;
+    font-size: 13.5px; font-weight: 600; color: var(--text-soft);
+  }
+  .app-sec-title.ai { color: var(--text-strong); }
+  .ai-pill {
+    font-size: 10px; font-weight: 600; color: var(--ai-pill-fg);
+    background: var(--ai-pill-bg); padding: 2px 7px; border-radius: 999px;
+  }
+  .app-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 11px; margin-bottom: 22px;
+  }
+  .app-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 12px; padding: 13px; display: flex; flex-direction: column; gap: 10px;
+    box-shadow: var(--card-shadow);
+    transition: border-color .15s, background .15s;
+  }
+  .app-card:hover { background: var(--card-hover); border-color: var(--border-hover); }
+  .app-card.ai-card {
+    background: linear-gradient(135deg, var(--ai-card-grad-start), var(--ai-card-grad-end));
+    border-color: var(--ai-card-border);
+  }
+  .app-card.selected { border-color: var(--cyan-border-selected); }
+  .app-card-top { display: flex; align-items: flex-start; gap: 9px; }
+  .app-card-top input[type=checkbox] { margin-top: 3px; accent-color: var(--checkbox-accent); cursor: pointer; }
+  .app-name { font-size: 14px; font-weight: 600; color: var(--text-strong); margin-bottom: 3px; }
+  .app-desc { font-size: 11.5px; color: var(--muted); line-height: 1.45; }
+  .app-card-foot { display: flex; align-items: center; gap: 6px; margin-top: auto; }
+  .src-tag {
+    font-size: 10px; padding: 2px 7px; border-radius: 999px;
+    color: var(--cyan); background: var(--cyan-soft);
+  }
+  .apps-console-wrap {
+    border-top: 1px solid var(--divider-strong);
+    padding: 10px 20px;
+    background: var(--apps-console-wrap-bg);
+  }
+  .console {
+    background: var(--console-bg); border: 1px solid var(--border);
+    border-radius: 10px; padding: 12px 14px; font-family: Consolas, monospace;
+    font-size: 12px; white-space: pre-wrap; min-height: 120px; max-height: 240px;
+    overflow-y: auto; user-select: text; color: var(--console-fg);
+  }
+
+  /* 全局常驻底栏：静默更新 + 主题切换（2026-11-29 去掉版本号 / 定位探针 / 1:1 手机模型） */
+  .global-status-bar {
+    height: 28px; flex-shrink: 0;
+    background: var(--sidebar); border-top: 1px solid var(--divider);
+    display: flex; align-items: center; gap: 8px; padding: 0 12px;
+    font-family: Consolas, "SF Mono", Menlo, monospace; font-size: 11px; color: var(--muted);
+    z-index: 35;
+  }
+  .status-sep { width: 1px; height: 11px; background: var(--divider); flex-shrink: 0; }
+  .status-chip {
+    background: transparent; border: 0; color: var(--muted); cursor: pointer;
+    display: inline-flex; align-items: center; gap: 5px; padding: 2px 6px;
+    border-radius: 4px; font: inherit; white-space: nowrap;
+  }
+  .status-chip:hover { color: var(--text); background: var(--nav-hover); }
+  .status-chip.staged { color: var(--cyan); font-weight: 600; }
+  /* Modal */
+  .modal-mask {
+    position: fixed; inset: 0; background: var(--modal-mask-bg);
+    display: flex; align-items: center; justify-content: center; z-index: 50;
+  }
+  .modal {
+    width: 440px; max-width: 92vw; background: var(--modal-bg);
+    border: 1px solid var(--modal-border); border-radius: 14px;
+    overflow: hidden; box-shadow: var(--modal-shadow);
+  }
+  .modal-head {
+    padding: 14px 18px; border-bottom: 1px solid var(--divider-strong);
+    display: flex; align-items: center; justify-content: space-between; font-weight: 600;
+  }
+  .modal-body { padding: 18px; max-height: 70vh; overflow-y: auto; }
+  .modal-body.lightbox-body { background: var(--lightbox-bg); }
+  .field { margin-bottom: 12px; }
+  .field label { display: block; font-size: 11.5px; color: var(--muted); margin-bottom: 5px; }
+  .row { display: flex; gap: 8px; align-items: center; }
+  .device-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 9px 12px; background: var(--device-row-bg);
+    border-radius: 8px; margin-bottom: 8px;
+  }
+  .checkbox-inline { accent-color: var(--checkbox-accent); }
+  .lightbox {
+    width: 760px; max-width: 92vw;
+  }
+  .lightbox img { max-width: 100%; max-height: 68vh; display: block; margin: 0 auto; border-radius: 6px; }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div class="shell-root" id="shell-root">
+  <div class="viewport-stage" id="viewport-stage">
+    <div class="app-frame-wrap">
+<div class="app" id="app-shell">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <h1>JoshBox</h1>
+      <span class="badge">Windows</span>
+      <div class="spacer sb-text"></div>
+      <button class="icon-btn" id="btn-sb-toggle" onclick="toggleSidebarCollapse()" title="收起 / 展开侧边栏">◧</button>
+    </div>
+    <nav class="nav">
+      <div class="nav-item active" id="nav-clipboard" onclick="switchTab('clipboard')" title="云剪贴板">
+        <span>📋</span><span class="sb-text">云剪贴板</span>
+      </div>
+      <div class="nav-item" id="nav-apps" onclick="switchTab('apps')" title="装机软件库">
+        <span>📦</span><span class="sb-text">装机软件库</span>
+      </div>
+      <div class="nav-item" id="nav-tools" onclick="switchTab('tools')" title="Windows 工具箱">
+        <span>🧰</span><span class="sb-text">Windows 工具箱</span>
+      </div>
+      <div class="nav-sep"></div>
+      <div class="nav-section">🔥 常用软件（按调用排序）</div>
+      <div id="sb-frequent-list"></div>
+    </nav>
+    <div class="sidebar-footer">
+      <button class="account-btn" onclick="openAccountModal()" title="账号与多机同步">
+        <span class="dot" id="account-dot"></span>
+        <span class="account-email" id="account-label">登录 · 多机同步</span>
+      </button>
+      <div class="footer-bar">
+        <span id="ver-label"></span>
+        <div class="row" style="gap:4px;">
+          <button class="icon-btn" id="btn-theme-toggle" onclick="toggleTheme()" title="切换浅色 / 深色界面">☀️</button>
+          <button class="icon-btn" onclick="openSettingsModal()" title="设置">⚙<span class="sb-text"> 设置</span></button>
+        </div>
+      </div>
+    </div>
+  </aside>
+  <div class="sidebar-resizer" id="sidebar-resizer" title="拖动调整边栏宽度，拉小自动收起为图标"></div>
+  <div class="drawer-mask hidden" id="drawer-mask" onclick="closeDrawerOverlay()"></div>
+
+  <main class="main">
+    <div class="compact-topbar hidden" id="compact-topbar">
+      <button class="btn btn-sm" onclick="openSidebarFromCompact()">◧ 常用软件</button>
+    </div>
+    <!-- Clipboard Tab -->
+    <section id="tab-clipboard" style="display:flex;flex-direction:column;height:100%;">
+      <div class="header">
+        <div>
+          <div class="header-title">跨设备云剪贴板</div>
+          <div class="header-sub">自动保留前 20 个复制供选择 · 收藏常用调用句多机同步，点一下即复制</div>
+        </div>
+        <div class="spacer"></div>
+        <div id="clip-actions" class="row">
+          <button class="btn btn-sm" id="btn-auto-cap" onclick="toggleAutoCapture()" title="开启后在任意软件复制文字会自动保留最新 20 条">🟢 自动留前20条</button>
+          <button class="btn btn-primary" id="btn-paste-sys" onclick="pasteFromSystem()">📋 粘贴本机剪贴板</button>
+          <button class="btn" onclick="pickFile()">＋ 传文件/图</button>
+          <button class="btn" id="btn-clip-refresh" onclick="refreshClipboard()">↻ 刷新</button>
+          <button class="btn btn-danger" onclick="clearAllClipboard()">清空历史</button>
+        </div>
+      </div>
+
+      <div id="clip-login-prompt" class="banner info-sync hidden">
+        <span>☁ 当前未登录多机同步，前 20 条复制与常用调用句已保存在本机；登录同一账号即可与 Mac 共享。</span>
+        <button class="btn btn-primary btn-sm" onclick="openAccountModal()">登录 / 注册账号</button>
+      </div>
+
+      <div id="clip-banner"></div>
+
+      <div id="clip-workspace" style="display:flex;flex-direction:column;flex:1;min-height:0;">
+        <div class="composer">
+          <input class="input" id="quick-text" placeholder="输入或粘贴文字，回车同步到剪贴板…（也可直接存入左侧常用调用句，或拖入图片/文件）" />
+          <button class="btn" onclick="sendQuickText()">发送文字</button>
+          <button class="btn" onclick="saveComposerAsFavorite()">☆ 存为调用句</button>
+        </div>
+
+        <div class="clip-split" id="clip-split" data-compact-tab="favorites">
+          <div class="clip-compact-switch">
+            <button class="pill active" id="pill-compact-fav" onclick="setClipCompactTab('favorites')">★ 常用调用句</button>
+            <button class="pill" id="pill-compact-rec" onclick="setClipCompactTab('recent')">🕒 最近复制</button>
+            <div class="spacer"></div>
+            <button class="btn btn-sm" id="btn-compact-new-fav" onclick="openFavoriteModal(null)">＋ 新建</button>
+          </div>
+          <!-- Left Column: 常用调用句 -->
+          <div class="fav-pane">
+            <div class="fav-head">
+              <span style="color:var(--orange);">★</span>
+              <span style="font-weight:600;font-size:13px;">常用调用句</span>
+              <span class="meta" id="fav-count-badge">0</span>
+              <div class="spacer"></div>
+              <button class="btn btn-sm" onclick="openFavoriteModal(null)">＋ 新建</button>
+            </div>
+            <div id="fav-search-wrap" class="hidden" style="padding:8px 12px 0;">
+              <input class="input" id="fav-search" style="width:100%;padding:5px 9px;font-size:12px;" placeholder="搜索调用句…" oninput="renderFavoritesList()" />
+            </div>
+            <div class="fav-scroll" id="fav-list"></div>
+          </div>
+
+          <!-- Right Column: 最近 20 条复制 -->
+          <div class="recent-pane" style="display:flex;flex-direction:column;flex:1;min-width:0;">
+            <div class="filter-bar" style="border-bottom:1px solid var(--divider);">
+              <button class="pill active" data-filter="all" onclick="setFilter('all')">全部</button>
+              <button class="pill" data-filter="image" onclick="setFilter('image')">图片</button>
+              <button class="pill" data-filter="text" onclick="setFilter('text')">文字</button>
+              <button class="pill" data-filter="file" onclick="setFilter('file')">文件</button>
+              <span class="meta" id="clip-cap-label" style="margin-left:4px;">保留前 0/20 条</span>
+              <div class="spacer"></div>
+              <input class="input search-mini" id="clip-search" placeholder="筛选记录…" oninput="renderClipboardList()" />
+            </div>
+            <div class="scroll" id="clip-list"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Recommended Apps Tab -->
+    <section id="tab-apps" style="display:none;flex-direction:column;height:100%;">
+      <div class="header">
+        <div>
+          <div class="header-title">常用软件装机库</div>
+          <div class="header-sub">AI 专栏置顶 · 基于 Windows 原生 winget 官方源一键静默安装，支持勾选批量装机</div>
+        </div>
+        <div class="spacer"></div>
+        <div class="row">
+          <button class="btn btn-primary hidden" id="btn-batch-install" onclick="batchInstallApps()">一键安装已选 (0)</button>
+          <button class="btn hidden" id="btn-clear-sel" onclick="clearSelectedApps()">取消选择</button>
+          <button class="btn" onclick="loadAppsCatalog(true)">↻ 更新清单</button>
+        </div>
+      </div>
+      <div id="apps-banner"></div>
+      <div class="filter-bar" id="apps-filter-bar"></div>
+      <div class="scroll" id="apps-list"></div>
+      <div id="apps-console-wrap" class="apps-console-wrap hidden">
+        <div class="row" style="margin-bottom:6px;">
+          <span style="font-size:12px;color:var(--muted);" id="apps-console-title">安装输出</span>
+          <div class="spacer"></div>
+          <button class="icon-btn" onclick="document.getElementById('apps-console-wrap').classList.add('hidden')">收起</button>
+        </div>
+        <div class="console" id="apps-console" style="min-height:84px;max-height:140px;"></div>
+      </div>
+    </section>
+
+    <!-- Windows Tools Tab -->
+    <section id="tab-tools" style="display:none;flex-direction:column;height:100%;">
+      <div class="header">
+        <div>
+          <div class="header-title">Windows 工具箱</div>
+          <div class="header-sub">专为 Windows 打造的按需轻工具，点击才执行，不常驻后台</div>
+        </div>
+      </div>
+      <div class="scroll">
+        <div class="tool-grid" id="win-tools-grid"></div>
+        <div style="font-size:12px;color:var(--muted);margin-bottom:6px;">运行输出</div>
+        <div class="console" id="tool-console">点击上方任意 Windows 工具卡片即可按需运行…</div>
+      </div>
+    </section>
+  </main>
+</div>
+    </div>
+  </div>
+
+  <!-- 全局常驻底栏：静默无感更新 + 主题切换 -->
+  <footer class="global-status-bar" id="global-status-bar">
+    <button class="status-chip" id="bottom-update-btn" onclick="triggerSilentUpdateCheck()" title="点击后台静默检查更新（无打断横幅）">
+      <span style="color:var(--cyan);">🛡</span>
+      <span>零后台常驻</span>
+    </button>
+    <button class="status-chip staged hidden" id="bottom-staged-btn" onclick="ipcCall('app.relaunch')" title="新版本已在后台通过 SHA-256 校验就绪；点击立即重启，或关窗下次打开自动生效">
+      <span id="bottom-staged-text">✨ 新版已就绪</span>
+    </button>
+    <div class="spacer"></div>
+
+    <button type="button" class="status-chip" id="btn-bottom-theme" onclick="toggleTheme()" title="切换浅色 / 深色界面">☀️ 浅色</button>
+  </footer>
+</div>
+
+
+<!-- Account Modal -->
+<div class="modal-mask hidden" id="account-modal" onclick="if(event.target===this)closeModal('account-modal')">
+  <div class="modal">
+    <div class="modal-head">
+      <span id="account-modal-title">邮箱登录</span>
+      <button class="btn btn-sm" onclick="closeModal('account-modal')">完成</button>
+    </div>
+    <div class="modal-body" id="account-modal-body"></div>
+  </div>
+</div>
+
+<!-- Settings Modal -->
+<div class="modal-mask hidden" id="settings-modal" onclick="if(event.target===this)closeModal('settings-modal')">
+  <div class="modal">
+    <div class="modal-head">
+      <span>设置</span>
+      <button class="btn btn-sm" onclick="closeModal('settings-modal')">关闭</button>
+    </div>
+    <div class="modal-body">
+      <div class="field">
+        <label>外观主题</label>
+        <div class="row">
+          <button class="btn btn-sm" id="theme-opt-dark" onclick="applyTheme('dark')">🌙 深色</button>
+          <button class="btn btn-sm" id="theme-opt-light" onclick="applyTheme('light')">☀️ 浅色</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>云同步与云剪贴板服务地址</label>
+        <input class="input" id="set-sync-url" style="width:100%;" />
+      </div>
+      <div class="field">
+        <label>本机设备标识</label>
+        <div id="set-device-info" style="font-size:12px;color:var(--muted);"></div>
+      </div>
+      <div class="field" id="set-feedback-field" style="padding-top:12px;border-top:1px solid var(--divider-strong);">
+        <label>改进建议</label>
+        <div class="row" style="justify-content:space-between;gap:12px;">
+          <span style="font-size:12px;color:var(--muted);line-height:1.45;">哪里不好用、想要什么功能，写给我们（可附截图）</span>
+          <button class="btn btn-sm" id="btn-open-feedback" type="button" onclick="openFeedbackForm()" style="flex-shrink:0;">写建议</button>
+        </div>
+      </div>
+      <div class="row" style="justify-content:flex-end;margin-top:16px;">
+        <button class="btn btn-primary" onclick="saveSettings()">保存设置</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Image Lightbox -->
+<div class="modal-mask hidden" id="lightbox-modal" onclick="if(event.target===this)closeModal('lightbox-modal')">
+  <div class="modal lightbox">
+    <div class="modal-head">
+      <span id="lb-title">图片预览</span>
+      <div class="row">
+        <button class="btn btn-primary btn-sm" id="lb-copy">复制图片</button>
+        <button class="btn btn-sm" id="lb-save">另存为…</button>
+        <button class="btn btn-sm" onclick="closeModal('lightbox-modal')">关闭</button>
+      </div>
+    </div>
+    <div class="modal-body lightbox-body">
+      <img id="lb-img" alt="preview" />
+    </div>
+  </div>
+</div>
+
+<!-- Favorite Editor Modal -->
+<div class="modal-mask hidden" id="fav-modal" onclick="if(event.target===this)closeModal('fav-modal')">
+  <div class="modal" style="width:470px;">
+    <div class="modal-head">
+      <span id="fav-modal-title">新建常用调用句</span>
+      <button class="btn btn-sm" onclick="closeModal('fav-modal')">关闭</button>
+    </div>
+    <div class="modal-body">
+      <div class="field">
+        <label>备注名称（选填，留空则直接展示句子本身）</label>
+        <input class="input" id="fav-edit-title" style="width:100%;" placeholder="例如：报价说明、收件地址、常用回复…" />
+      </div>
+      <div class="field">
+        <label>调用句内容（点击左侧卡片时将自动完整复制以下文字）</label>
+        <textarea class="textarea" id="fav-edit-content" placeholder="输入常用调用句内容…"></textarea>
+      </div>
+      <div class="row" style="justify-content:space-between;margin-top:14px;">
+        <label style="display:inline-flex;align-items:center;gap:6px;font-size:12.5px;cursor:pointer;">
+          <input type="checkbox" id="fav-edit-pinned" class="checkbox-inline" />
+          <span>置顶此条调用句</span>
+        </label>
+        <div class="row">
+          <button class="btn" onclick="closeModal('fav-modal')">取消</button>
+          <button class="btn btn-primary" id="btn-fav-save" onclick="submitFavoriteModal()">保存</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+let rpcSeq = 1;
+const pending = new Map();
+async function webPreviewFallback(action, payload = {}) {
+  if (action === 'app.init') {
+    let savedEmail = null;
+    try { savedEmail = localStorage.getItem('joshbox.previewEmail') || null; } catch {}
+    return {
+      version: '0.3.4',
+      platform: 'Web Preview',
+      deviceId: 'web-preview-local',
+      deviceName: 'Web Browser',
+      email: savedEmail,
+      isSignedIn: !!savedEmail,
+      syncServerUrl: 'https://sync.joshlabs.app',
+      catalogUrl: 'https://joshlabs.app/joshbox/catalog.json',
+      autoCapture: true
+    };
+  }
+  if (action === 'config.save' || action === 'app.checkUpdate') {
+    return { ok: true, updatedVersion: null };
+  }
+  if (action === 'clipboard.copy') {
+    const txt = String(payload.textContent || payload.title || '');
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(txt).catch(() => {});
+    }
+    return { ok: true, message: '已复制到系统剪贴板' };
+  }
+  if (action === 'apps.list') {
+    return { apps: [] };
+  }
+  if (action === 'system.openUrl' && payload.url) {
+    window.open(payload.url, '_blank', 'noopener');
+    return { ok: true };
+  }
+  return { ok: true };
+}
+
+function ipcCall(action, payload = {}) {
+  if (!window.ipc || typeof window.ipc.postMessage !== 'function') {
+    return webPreviewFallback(action, payload);
+  }
+  return new Promise((resolve, reject) => {
+    const id = rpcSeq++;
+    pending.set(id, { resolve, reject });
+    window.ipc.postMessage(JSON.stringify({ id, action, payload }));
+  });
+}
+window.__joshboxResolve = function(resp) {
+  const entry = pending.get(resp.id);
+  if (!entry) return;
+  pending.delete(resp.id);
+  if (resp.ok) entry.resolve(resp.data);
+  else entry.reject(new Error(resp.error || '未知错误'));
+};
+window.__joshboxOnFileDrop = function(res) {
+  if (res.ok && res.data && res.data.item) {
+    insertRecentItem(res.data.item);
+    showBanner('ok', '已拖入上传「' + res.data.item.title + '」');
+    renderClipboardList();
+  } else if (!res.ok) {
+    showBanner('err', res.error || '拖入上传失败');
+  }
+};
+
+const MAX_RECENT_ITEMS = 20;
+
+const state = {
+  app: null,
+  tab: 'clipboard',
+  filter: 'all',
+  items: [],
+  favorites: [],
+  autoCapture: true,
+  recentlyCopiedId: null,
+  copiedTimer: null,
+  editingFavId: null,
+  imageCache: new Map(),
+  loadingImages: new Set(),
+  devices: [],
+  loginEmail: '',
+  codeSent: false,
+  apps: [],
+  appsLoaded: false,
+  appsCategory: '全部',
+  appsSearch: '',
+  selectedAppIds: new Set(),
+  installingApps: false,
+};
+
+const APP_CATEGORY_ORDER = ['JoshLabs 自研全家桶', 'AI 专栏', '输入法与效率', '通讯与办公', '浏览器与网络', '开发工具', '影音与设计'];
+
+const WIN_TOOLS = [
+  { id: 'win-temp-clean', ico: '🧹', name: '清理临时文件', title: '🧹 清理临时文件 (%TEMP%)', desc: '安全清理当前用户临时目录缓存，释放磁盘空间，不碰系统核心文件。' },
+  { id: 'win-dns-flush', ico: '🌐', name: '刷新 DNS 缓存', title: '🌐 刷新 DNS 缓存', desc: '一键执行 ipconfig /flushdns，解决域名解析卡顿或切网后打不开网页。' },
+  { id: 'win-sys-info', ico: '💻', name: '系统与硬件概览', title: '💻 系统与硬件概览', desc: '按需查询 Windows 版本、CPU 型号与当前可用内存，不驻留后台监控。' },
+  { id: 'win-open-taskmgr', ico: '📊', name: '打开任务管理器', title: '📊 打开任务管理器', desc: '快速唤起 Windows 原生任务管理器查看进程与性能。' },
+  { id: 'win-open-env', ico: '⚙️', name: '系统环境变量', title: '⚙️ 系统环境变量', desc: '直达 Windows 环境变量编辑窗口，方便配置 PATH 与开发工具。' },
+  { id: 'win-open-hosts', ico: '📝', name: '编辑 Hosts 文件', title: '📝 编辑 Hosts 文件', desc: '用记事本打开系统 Hosts 文件查看或修改本地映射。' },
+  { id: 'win-open-downloads', ico: '📂', name: '打开下载目录', title: '📂 打开下载目录', desc: '在资源管理器中快速打开默认下载文件夹。' },
+];
+
+// 可见范围：audience 缺省 = public；owner 仅主人登录可见；retired 与未知取值一律隐藏/收紧（与 macOS JoshBoxAudience 同规则）
+function isAudienceVisible(item) {
+  const a = String((item && item.audience) || 'public').trim().toLowerCase();
+  if (a === 'public') return true;
+  if (a === 'retired') return false;
+  return !!(state.app && state.app.isSignedIn && state.app.isOwner);
+}
+function visibleWinTools() { return WIN_TOOLS.filter(isAudienceVisible); }
+function visibleApps() { return (state.apps || []).filter(isAudienceVisible); }
+
+function esc(s) {
+  return String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+function fmtBytes(n) {
+  if (!n || n < 1024) return (n || 0) + ' B';
+  if (n < 1048576) return (n / 1024).toFixed(1) + ' KB';
+  return (n / 1048576).toFixed(2) + ' MB';
+}
+function fmtRel(ms) {
+  const diff = Math.max(0, Math.floor((Date.now() - ms) / 1000));
+  if (diff < 60) return '刚刚';
+  if (diff < 3600) return Math.floor(diff / 60) + ' 分钟前';
+  if (diff < 86400) return Math.floor(diff / 3600) + ' 小时前';
+  return new Date(ms).toLocaleString();
+}
+function showBanner(kind, msg) {
+  const el = document.getElementById('clip-banner');
+  if (!msg) { el.innerHTML = ''; return; }
+  el.innerHTML = `<div class="banner ${kind}"><span>${esc(msg)}</span><button class="icon-btn" onclick="showBanner('','')">✕</button></div>`;
+}
+
+function switchTab(tab) {
+  state.tab = tab;
+  const sb = document.getElementById('sidebar');
+  if (sb && sb.classList.contains('drawer-open')) closeDrawerOverlay();
+  document.getElementById('nav-clipboard').classList.toggle('active', tab === 'clipboard');
+  document.getElementById('nav-apps').classList.toggle('active', tab === 'apps');
+  document.getElementById('nav-tools').classList.toggle('active', tab === 'tools');
+  document.getElementById('tab-clipboard').style.display = tab === 'clipboard' ? 'flex' : 'none';
+  document.getElementById('tab-apps').style.display = tab === 'apps' ? 'flex' : 'none';
+  document.getElementById('tab-tools').style.display = tab === 'tools' ? 'flex' : 'none';
+  if (tab !== 'clipboard') {
+    // 切离云剪贴板立刻释放内存中的图片 DataURL 缓存
+    state.imageCache.clear();
+    state.loadingImages.clear();
+  } else if (state.app && state.app.isSignedIn) {
+    renderClipboardList();
+  }
+  if (tab === 'apps' && !state.appsLoaded) {
+    loadAppsCatalog(false);
+  }
+}
+
+function showAppsBanner(kind, msg) {
+  const el = document.getElementById('apps-banner');
+  if (!msg) { el.innerHTML = ''; return; }
+  el.innerHTML = `<div class="banner ${kind}"><span>${esc(msg)}</span><button class="icon-btn" onclick="showAppsBanner('','')">✕</button></div>`;
+}
+
+async function loadAppsCatalog(refresh) {
+  try {
+    const res = await ipcCall('apps.list', { refresh });
+    state.apps = res.apps || [];
+    state.appsLoaded = true;
+    if (refresh) showAppsBanner('ok', `已更新在线常用软件清单（共 ${state.apps.length} 款）`);
+    renderAppsUI();
+  } catch (e) {
+    showAppsBanner('err', '拉取清单失败：' + e.message);
+  }
+}
+
+function setAppsCategory(cat) {
+  state.appsCategory = cat;
+  renderAppsUI();
+}
+
+function toggleSelectApp(id) {
+  if (state.selectedAppIds.has(id)) state.selectedAppIds.delete(id);
+  else state.selectedAppIds.add(id);
+  renderAppsUI();
+}
+
+function clearSelectedApps() {
+  state.selectedAppIds.clear();
+  renderAppsUI();
+}
+
+function renderAppsUI() {
+  const batchBtn = document.getElementById('btn-batch-install');
+  const clearBtn = document.getElementById('btn-clear-sel');
+  const count = state.selectedAppIds.size;
+  batchBtn.classList.toggle('hidden', count === 0);
+  clearBtn.classList.toggle('hidden', count === 0);
+  batchBtn.textContent = `一键安装已选 (${count})`;
+  batchBtn.disabled = state.installingApps;
+
+  const foundCats = new Set(visibleApps().map(a => a.category));
+  const cats = ['全部', ...APP_CATEGORY_ORDER.filter(c => foundCats.has(c)), ...[...foundCats].filter(c => !APP_CATEGORY_ORDER.includes(c))];
+  document.getElementById('apps-filter-bar').innerHTML =
+    cats.map(c => `<button class="pill ${state.appsCategory === c ? 'active' : ''}" data-act="setAppsCategory" data-arg="${esc(c)}">${esc(c)}</button>`).join('')
+    + `<div class="spacer"></div><input class="input search-mini" id="apps-search" placeholder="搜索软件…" value="${esc(state.appsSearch)}" oninput="state.appsSearch=this.value;renderAppsListOnly()" />`;
+
+  renderAppsListOnly();
+}
+
+function renderAppsListOnly() {
+  const q = (state.appsSearch || '').trim().toLowerCase();
+  const filtered = visibleApps().filter(a => {
+    if (state.appsCategory !== '全部' && a.category !== state.appsCategory) return false;
+    if (!q) return true;
+    return (a.name || '').toLowerCase().includes(q)
+      || (a.summary || '').toLowerCase().includes(q)
+      || (a.category || '').toLowerCase().includes(q);
+  });
+
+  const groups = new Map();
+  for (const a of filtered) {
+    if (!groups.has(a.category)) groups.set(a.category, []);
+    groups.get(a.category).push(a);
+  }
+  const orderedKeys = [
+    ...APP_CATEGORY_ORDER.filter(c => groups.has(c)),
+    ...[...groups.keys()].filter(c => !APP_CATEGORY_ORDER.includes(c))
+  ];
+
+  const container = document.getElementById('apps-list');
+  if (orderedKeys.length === 0) {
+    container.innerHTML = `<div class="empty"><h3>没有找到匹配的软件</h3><p>尝试更换关键词或切换分类筛选。</p></div>`;
+    return;
+  }
+
+  container.innerHTML = orderedKeys.map(cat => {
+    const list = groups.get(cat);
+    const isJL = cat === 'JoshLabs 自研全家桶';
+    const isAI = cat === 'AI 专栏' || isJL;
+    return `
+      <div class="app-sec-title ${isAI ? 'ai' : ''}">
+        <span>${isJL ? '🚀 ' : (cat === 'AI 专栏' ? '✨ ' : '')}${esc(cat)}</span>
+        ${isJL ? '<span class="ai-pill">官方一站直达</span>' : (cat === 'AI 专栏' ? '<span class="ai-pill">置顶推荐</span>' : '')}
+        <span class="meta">${list.length}</span>
+      </div>
+      <div class="app-grid">
+        ${list.map(a => {
+          const checked = state.selectedAppIds.has(a.id);
+          return `<div class="app-card ${isAI ? 'ai-card' : ''} ${checked ? 'selected' : ''}">
+            <div class="app-card-top">
+              <input type="checkbox" ${checked ? 'checked' : ''} data-act="toggleSelectApp" data-evt="change" data-arg="${esc(a.id)}" />
+              <div style="min-width:0;flex:1;">
+                <div class="app-name">${esc(a.name)}</div>
+                <div class="app-desc">${esc(a.summary)}</div>
+              </div>
+            </div>
+            <div class="app-card-foot">
+              <span class="src-tag">${a.wingetId ? 'winget 一键装' : '官网正版'}</span>
+              <div class="spacer"></div>
+              ${a.downloadUrl && a.wingetId ? `<button class="icon-btn" data-act="openAppSite" data-arg="${esc(a.id)}">官网</button>` : ''}
+              <button class="btn btn-primary btn-sm" ${state.installingApps ? 'disabled' : ''} data-act="installSingleApp" data-arg="${esc(a.id)}">${a.wingetId ? '一键安装' : '去下载'}</button>
+            </div>
+          </div>`;
+        }).join('')}
+      </div>
+    `;
+  }).join('');
+}
+
+async function runAppsInstallQueue(list) {
+  if (!list.length || state.installingApps) return;
+  state.installingApps = true;
+  renderAppsUI();
+  const wrap = document.getElementById('apps-console-wrap');
+  const con = document.getElementById('apps-console');
+  const title = document.getElementById('apps-console-title');
+  wrap.classList.remove('hidden');
+  con.textContent = '';
+
+  let okCount = 0;
+  for (let i = 0; i < list.length; i++) {
+    const a = list[i];
+    title.textContent = `正在安装 (${i + 1}/${list.length})：${a.name}…`;
+    con.textContent += `▶ [${i + 1}/${list.length}] 正在安装「${a.name}」…\n`;
+    con.scrollTop = con.scrollHeight;
+    try {
+      const res = await ipcCall('apps.install', {
+        name: a.name, wingetId: a.wingetId || '', downloadUrl: a.downloadUrl || ''
+      });
+      if (res.ok) okCount++;
+      con.textContent += (res.output || '完成') + '\n\n';
+    } catch (e) {
+      con.textContent += `✗ 失败：${e.message}\n\n`;
+    }
+    con.scrollTop = con.scrollHeight;
+  }
+
+  state.installingApps = false;
+  title.textContent = `安装任务结束（成功 ${okCount}/${list.length}）`;
+  showAppsBanner('ok', `已完成 ${okCount}/${list.length} 款软件的处理`);
+  renderAppsUI();
+}
+
+function installSingleApp(id) {
+  const app = visibleApps().find(a => a.id === id);
+  if (app) runAppsInstallQueue([app]);
+}
+
+function batchInstallApps() {
+  const list = visibleApps().filter(a => state.selectedAppIds.has(a.id));
+  runAppsInstallQueue(list);
+}
+
+function setFilter(f) {
+  state.filter = f;
+  document.querySelectorAll('.pill[data-filter]').forEach(p => p.classList.toggle('active', p.dataset.filter === f));
+  renderClipboardList();
+}
+
+function loadLocalClipboardCache() {
+  try {
+    const raw = localStorage.getItem('joshbox.clipboardCache');
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed.items)) state.items = parsed.items.slice(0, MAX_RECENT_ITEMS);
+      if (Array.isArray(parsed.favorites)) state.favorites = sortFavorites(parsed.favorites);
+    }
+    const ac = localStorage.getItem('joshbox.autoCapture');
+    if (ac !== null) state.autoCapture = ac !== '0';
+  } catch {}
+  syncAutoCaptureButton();
+}
+
+function saveLocalClipboardCache() {
+  try {
+    localStorage.setItem('joshbox.clipboardCache', JSON.stringify({
+      items: state.items.slice(0, MAX_RECENT_ITEMS),
+      favorites: state.favorites,
+    }));
+  } catch {}
+}
+
+function sortFavorites(list) {
+  return [...list].sort((a, b) => {
+    const oa = Number(a.sortOrder || (a.isPinned ? 1 : 0));
+    const ob = Number(b.sortOrder || (b.isPinned ? 1 : 0));
+    if (ob !== oa) return ob - oa;
+    return Number(b.updatedAt || 0) - Number(a.updatedAt || 0);
+  });
+}
+
+function insertRecentItem(newItem, matchText = null) {
+  state.items = state.items.filter(x => {
+    if (x.id === newItem.id) return false;
+    if (matchText && x.kind === 'text' && x.textContent === matchText) return false;
+    return true;
+  });
+  state.items.unshift(newItem);
+  if (state.items.length > MAX_RECENT_ITEMS) {
+    const dropped = state.items.slice(MAX_RECENT_ITEMS);
+    dropped.forEach(d => state.imageCache.delete(d.id));
+    state.items = state.items.slice(0, MAX_RECENT_ITEMS);
+  }
+  saveLocalClipboardCache();
+}
+
+function markRecentlyCopied(id) {
+  state.recentlyCopiedId = id;
+  if (state.copiedTimer) clearTimeout(state.copiedTimer);
+  renderFavoritesList();
+  renderClipboardList();
+  state.copiedTimer = setTimeout(() => {
+    if (state.recentlyCopiedId === id) {
+      state.recentlyCopiedId = null;
+      renderFavoritesList();
+      renderClipboardList();
+    }
+  }, 1600);
+}
+
+function syncAutoCaptureButton() {
+  const btn = document.getElementById('btn-auto-cap');
+  if (!btn) return;
+  btn.textContent = state.autoCapture ? '🟢 自动留前20条' : '⏸ 已暂停记录';
+}
+
+function toggleAutoCapture() {
+  state.autoCapture = !state.autoCapture;
+  try { localStorage.setItem('joshbox.autoCapture', state.autoCapture ? '1' : '0'); } catch {}
+  ipcCall('config.save', { autoCapture: state.autoCapture }).catch(() => {});
+  syncAutoCaptureButton();
+}
+
+function updateAuthUI() {
+  const signed = !!(state.app && state.app.isSignedIn);
+  // 专用工具只给主人：退出或换号后立刻收起（isOwner 由 Rust 端按登录邮箱哈希判定）
+  if (state.app && !signed) state.app.isOwner = false;
+  renderWinTools();
+  if (state.appsLoaded) renderAppsUI();
+  document.getElementById('account-dot').classList.toggle('online', signed);
+  document.getElementById('account-label').textContent = signed ? state.app.email : '登录 · 多机同步';
+  document.getElementById('clip-login-prompt').classList.toggle('hidden', signed);
+  const refBtn = document.getElementById('btn-clip-refresh');
+  if (refBtn) refBtn.classList.toggle('hidden', !signed);
+  renderFavoritesList();
+  renderClipboardList();
+}
+
+async function refreshClipboard() {
+  if (!state.app || !state.app.isSignedIn) return;
+  try {
+    const localFavs = state.favorites.filter(f => String(f.id || '').startsWith('local-'));
+    for (const lf of localFavs) {
+      try {
+        await ipcCall('clipboard.favoriteSave', {
+          title: lf.title || '', textContent: lf.textContent || '', isPinned: !!lf.isPinned
+        });
+      } catch {}
+    }
+    const res = await ipcCall('clipboard.list');
+    state.items = (res.items || []).slice(0, MAX_RECENT_ITEMS);
+    if (Array.isArray(res.favorites)) {
+      state.favorites = sortFavorites(res.favorites);
+    }
+    saveLocalClipboardCache();
+    renderFavoritesList();
+    renderClipboardList();
+  } catch (e) {
+    showBanner('err', e.message);
+  }
+}
+
+async function pasteFromSystem() {
+  const btn = document.getElementById('btn-paste-sys');
+  btn.disabled = true;
+  try {
+    const res = await ipcCall('clipboard.uploadSystem');
+    if (res && res.item) {
+      insertRecentItem(res.item, res.item.kind === 'text' ? res.item.textContent : null);
+      showBanner('ok', '已存入云剪贴板（保留最新 20 条）');
+      renderClipboardList();
+    }
+  } catch (e) {
+    showBanner('err', e.message);
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+async function sendQuickText() {
+  const input = document.getElementById('quick-text');
+  const val = input.value;
+  if (!val.trim()) return;
+  input.value = '';
+  const now = Date.now();
+  const firstLine = (val.trim().split(/\r?\n/)[0] || '文本').slice(0, 100);
+  const signed = !!(state.app && state.app.isSignedIn);
+  if (!signed) {
+    insertRecentItem({
+      id: 'local-' + now,
+      kind: 'text',
+      title: firstLine,
+      mimeType: 'text/plain',
+      textContent: val,
+      sizeBytes: new Blob([val]).size,
+      deviceId: state.app ? state.app.deviceId : 'local',
+      deviceName: state.app ? state.app.deviceName : 'Windows',
+      createdAt: now
+    }, val);
+    renderClipboardList();
+    return;
+  }
+  try {
+    const res = await ipcCall('clipboard.uploadText', { text: val });
+    if (res && res.item) {
+      insertRecentItem(res.item, val);
+      showBanner('ok', '文字已同步到云剪贴板（保留前 20 条）');
+      renderClipboardList();
+    }
+  } catch (e) {
+    showBanner('err', e.message);
+  }
+}
+
+async function saveComposerAsFavorite() {
+  const input = document.getElementById('quick-text');
+  const val = input.value;
+  if (!val.trim()) {
+    openFavoriteModal(null);
+    return;
+  }
+  input.value = '';
+  await saveFavoriteEntry(null, '', val, false);
+}
+
+async function pickFile() {
+  try {
+    const res = await ipcCall('clipboard.pickFile');
+    if (res && res.cancelled) return;
+    if (res && res.item) {
+      insertRecentItem(res.item);
+      showBanner('ok', '已上传「' + res.item.title + '」');
+      renderClipboardList();
+    }
+  } catch (e) {
+    showBanner('err', e.message);
+  }
+}
+
+async function copyItem(id) {
+  const item = state.items.find(x => x.id === id);
+  if (!item) return;
+  try {
+    const res = await ipcCall('clipboard.copy', {
+      id: item.id, kind: item.kind, title: item.title, textContent: item.textContent || ''
+    });
+    markRecentlyCopied(item.id);
+    if (item.kind !== 'text') showBanner('ok', res.message || '已复制到系统剪贴板');
+  } catch (e) {
+    showBanner('err', e.message);
+  }
+}
+
+async function copyFavorite(id) {
+  const fav = state.favorites.find(x => x.id === id);
+  if (!fav) return;
+  try {
+    await ipcCall('clipboard.copy', {
+      id: fav.id, kind: 'text', title: fav.title || '', textContent: fav.textContent || ''
+    });
+    markRecentlyCopied(fav.id);
+  } catch (e) {
+    showBanner('err', e.message);
+  }
+}
+
+function findMatchingFavorite(item) {
+  if (!item || item.kind !== 'text' || !item.textContent) return null;
+  return state.favorites.find(f => f.textContent === item.textContent) || null;
+}
+
+async function toggleFavoriteForItem(itemId) {
+  const item = state.items.find(x => x.id === itemId);
+  if (!item || item.kind !== 'text' || !item.textContent) return;
+  const existing = findMatchingFavorite(item);
+  if (existing) {
+    await deleteFavorite(existing.id);
+  } else {
+    await saveFavoriteEntry(null, '', item.textContent, false);
+  }
+}
+
+function hasCustomFavTitle(fav) {
+  const t = String(fav.title || '').trim();
+  if (!t) return false;
+  const firstLine = String(fav.textContent || '').trim().split(/\r?\n/)[0].trim().slice(0, 120);
+  return t !== firstLine;
+}
+
+function openFavoriteModal(favId) {
+  state.editingFavId = favId || null;
+  const fav = favId ? state.favorites.find(f => f.id === favId) : null;
+  document.getElementById('fav-modal-title').textContent = fav ? '修改常用调用句' : '新建常用调用句';
+  document.getElementById('btn-fav-save').textContent = fav ? '保存修改' : '添加到常用调用句';
+  document.getElementById('fav-edit-title').value = (fav && hasCustomFavTitle(fav)) ? fav.title : '';
+  document.getElementById('fav-edit-content').value = fav ? (fav.textContent || '') : '';
+  document.getElementById('fav-edit-pinned').checked = !!(fav && (fav.isPinned || fav.sortOrder > 0));
+  document.getElementById('fav-modal').classList.remove('hidden');
+  setTimeout(() => document.getElementById('fav-edit-content').focus(), 30);
+}
+
+async function submitFavoriteModal() {
+  const title = document.getElementById('fav-edit-title').value || '';
+  const content = document.getElementById('fav-edit-content').value || '';
+  const pinned = !!document.getElementById('fav-edit-pinned').checked;
+  if (!content.trim()) {
+    showBanner('err', '常用调用句内容不能为空');
+    return;
+  }
+  closeModal('fav-modal');
+  await saveFavoriteEntry(state.editingFavId, title, content, pinned);
+}
+
+async function saveFavoriteEntry(editingId, rawTitle, rawContent, isPinned) {
+  const trimmedContent = String(rawContent || '').trim();
+  if (!trimmedContent) return;
+  const defaultTitle = (trimmedContent.split(/\r?\n/)[0] || '常用调用句').slice(0, 120);
+  const finalTitle = (String(rawTitle || '').trim() || defaultTitle).slice(0, 120);
+  const now = Date.now();
+  const sortOrder = isPinned ? 1 : 0;
+
+  let localId = editingId;
+  if (editingId) {
+    state.favorites = state.favorites.map(f => f.id === editingId ? {
+      ...f, title: finalTitle, textContent: rawContent, isPinned, sortOrder, updatedAt: now
+    } : f);
+  } else {
+    const dup = state.favorites.find(f => f.textContent === rawContent);
+    if (dup) {
+      localId = dup.id;
+      state.favorites = state.favorites.map(f => f.id === dup.id ? {
+        ...f, title: String(rawTitle || '').trim() ? finalTitle : f.title, isPinned, sortOrder, updatedAt: now
+      } : f);
+    } else {
+      localId = 'local-' + now + '-' + Math.floor(Math.random() * 1000);
+      state.favorites.unshift({
+        id: localId, title: finalTitle, textContent: rawContent, isPinned, sortOrder, createdAt: now, updatedAt: now
+      });
+    }
+  }
+  state.favorites = sortFavorites(state.favorites);
+  saveLocalClipboardCache();
+  renderFavoritesList();
+  renderClipboardList();
+
+  if (state.app && state.app.isSignedIn) {
+    try {
+      const res = await ipcCall('clipboard.favoriteSave', {
+        editingId: editingId || '',
+        title: finalTitle,
+        textContent: rawContent,
+        isPinned: !!isPinned,
+      });
+      if (res && res.favorite) {
+        state.favorites = sortFavorites(
+          state.favorites.map(f => (f.id === localId || f.id === res.favorite.id) ? res.favorite : f)
+        );
+        saveLocalClipboardCache();
+        renderFavoritesList();
+        renderClipboardList();
+      }
+    } catch (e) {
+      showBanner('err', '同步常用调用句失败：' + e.message);
+    }
+  }
+}
+
+async function deleteFavorite(id) {
+  state.favorites = state.favorites.filter(f => f.id !== id);
+  saveLocalClipboardCache();
+  renderFavoritesList();
+  renderClipboardList();
+  if (state.app && state.app.isSignedIn && !String(id).startsWith('local-')) {
+    try {
+      await ipcCall('clipboard.favoriteDelete', { id });
+    } catch (e) {
+      showBanner('err', e.message);
+    }
+  }
+}
+
+function renderFavoritesList() {
+  const badge = document.getElementById('fav-count-badge');
+  if (badge) badge.textContent = String(state.favorites.length);
+  const searchWrap = document.getElementById('fav-search-wrap');
+  const searchInput = document.getElementById('fav-search');
+  const q = ((searchInput && searchInput.value) || '').trim().toLowerCase();
+  if (searchWrap) searchWrap.classList.toggle('hidden', state.favorites.length < 5 && !q);
+
+  const list = state.favorites.filter(f => {
+    if (!q) return true;
+    return (f.title || '').toLowerCase().includes(q) || (f.textContent || '').toLowerCase().includes(q);
+  });
+
+  const container = document.getElementById('fav-list');
+  if (!container) return;
+  if (list.length === 0) {
+    container.innerHTML = `<div class="empty" style="padding:18px 12px;">
+      <h3 style="font-size:13.5px;">${state.favorites.length ? '没有匹配的调用句' : '暂无常用调用句'}</h3>
+      <p style="font-size:12px;">${state.favorites.length ? '尝试更换搜索词。' : '在右侧复制记录上点「☆ 收藏」，或点右上角「＋ 新建」。点一下立刻复制进剪贴板，也可随时点修改。'}</p>
+    </div>`;
+    return;
+  }
+
+  container.innerHTML = list.map(fav => {
+    const copied = state.recentlyCopiedId === fav.id;
+    const pinned = !!(fav.isPinned || fav.sortOrder > 0);
+    const customTitle = hasCustomFavTitle(fav);
+    return `<div class="fav-card ${copied ? 'copied' : ''}" data-act="copyFavorite" data-arg="${esc(fav.id)}" title="${esc('点击立刻复制：\n' + fav.textContent)}">
+      ${(pinned || customTitle || copied) ? `<div class="row" style="gap:5px;margin-bottom:4px;">
+        ${pinned ? '<span style="color:var(--orange);font-size:11px;">📌</span>' : ''}
+        ${customTitle ? `<span class="fav-title" style="margin:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(fav.title)}</span>` : '<span class="spacer"></span>'}
+        ${copied ? '<span style="color:var(--green);font-size:11px;font-weight:600;">✓ 已复制</span>' : ''}
+      </div>` : ''}
+      <div class="fav-body">${esc(fav.textContent)}</div>
+      <div class="fav-foot" data-act="noop">
+        <span class="meta" style="font-size:10.5px;${copied ? 'color:var(--green);' : ''}">${copied ? '✓ 已写入剪贴板，去别处 Ctrl+V' : '点一下即复制'}</span>
+        <div class="spacer"></div>
+        <button class="btn btn-sm" style="padding:2px 7px;font-size:11px;" data-act="openFavoriteModal" data-arg="${esc(fav.id)}">✎ 修改</button>
+        <button class="icon-btn" title="移除此条调用句" data-act="deleteFavorite" data-arg="${esc(fav.id)}">🗑</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+async function saveItem(id) {
+  const item = state.items.find(x => x.id === id);
+  if (!item) return;
+  try {
+    const res = await ipcCall('clipboard.save', { id: item.id, title: item.title });
+    if (!res.cancelled) showBanner('ok', res.message || '保存成功');
+  } catch (e) {
+    showBanner('err', e.message);
+  }
+}
+
+async function deleteItem(id) {
+  state.items = state.items.filter(x => x.id !== id);
+  state.imageCache.delete(id);
+  saveLocalClipboardCache();
+  renderClipboardList();
+  if (state.app && state.app.isSignedIn && !String(id).startsWith('local-')) {
+    try {
+      await ipcCall('clipboard.delete', { id });
+    } catch (e) {
+      showBanner('err', e.message);
+    }
+  }
+}
+
+async function clearAllClipboard() {
+  if (!confirm('确定清空右侧最近 20 条剪贴板历史吗？（左侧收藏的「常用调用句」会完整保留）')) return;
+  state.items = [];
+  state.imageCache.clear();
+  saveLocalClipboardCache();
+  renderClipboardList();
+  if (state.app && state.app.isSignedIn) {
+    try {
+      await ipcCall('clipboard.clear');
+    } catch (e) {
+      showBanner('err', e.message);
+      return;
+    }
+  }
+  showBanner('ok', '已清空最近剪贴板历史（常用调用句已保留）');
+}
+
+function blobStreamUrl(id) {
+  return '/blob/' + encodeURIComponent(String(id || ''));
+}
+
+function loadImagePreview(_id) {
+  // 已升级为自定义协议 /blob/<id> 零拷贝二进制流，无需 Base64 IPC 拉取
+}
+
+function openLightbox(id) {
+  const item = state.items.find(x => x.id === id);
+  if (!item) return;
+  document.getElementById('lb-title').textContent = item.title;
+  document.getElementById('lb-img').src = blobStreamUrl(item.id);
+  document.getElementById('lb-copy').onclick = () => copyItem(id);
+  document.getElementById('lb-save').onclick = () => saveItem(id);
+  document.getElementById('lightbox-modal').classList.remove('hidden');
+}
+
+function renderClipboardList() {
+  const capEl = document.getElementById('clip-cap-label');
+  if (capEl) capEl.textContent = `保留前 ${state.items.length}/${MAX_RECENT_ITEMS} 条`;
+  const container = document.getElementById('clip-list');
+  if (!container) return;
+  const q = ((document.getElementById('clip-search') && document.getElementById('clip-search').value) || '').trim().toLowerCase();
+  const list = state.items.filter(item => {
+    if (state.filter !== 'all' && item.kind !== state.filter) return false;
+    if (!q) return true;
+    return (item.title || '').toLowerCase().includes(q)
+      || (item.textContent || '').toLowerCase().includes(q)
+      || (item.deviceName || '').toLowerCase().includes(q);
+  });
+
+  if (list.length === 0) {
+    container.innerHTML = `<div class="empty"><h3>${state.items.length ? '没有匹配的记录' : '剪贴板记录还是空的'}</h3><p>${state.items.length ? '尝试更换筛选条件或关键词。' : '在任意软件按 Ctrl+C 复制文字，会自动保留最新 20 条供你点选与收藏；也可点右上角「粘贴本机剪贴板」或拖入图片/文件。'}</p></div>`;
+    return;
+  }
+
+  container.innerHTML = list.map(item => {
+    const kindLabel = item.kind === 'image' ? '图片' : (item.kind === 'file' ? '文件' : '文字');
+    const copied = state.recentlyCopiedId === item.id;
+    const copyLabel = copied ? '✓ 已复制' : (item.kind === 'image' ? '复制图片' : (item.kind === 'file' ? '下载文件' : '复制'));
+    const devLabel = state.app && item.deviceId === state.app.deviceId ? `${item.deviceName}（本机）` : item.deviceName;
+    const matchedFav = findMatchingFavorite(item);
+    let bodyHtml = '';
+    if (item.kind === 'text') {
+      const txt = (item.textContent || item.title || '').trim();
+      const isUrl = /^https?:\/\/\S+$/.test(txt);
+      bodyHtml = `<div class="text-box" style="cursor:pointer;" title="点一下自动复制进剪贴板" data-act="copyItem" data-arg="${esc(item.id)}">${esc(item.textContent || item.title)}</div>`
+        + (isUrl ? `<div style="margin-top:8px;"><button class="btn btn-sm" data-act="openItemUrl" data-arg="${esc(item.id)}">🌐 在浏览器打开链接</button></div>` : '');
+    } else if (item.kind === 'image') {
+      bodyHtml = `<div class="img-row">
+        <div class="thumb-box" id="thumb-${esc(item.id)}" data-act="openLightbox" data-arg="${esc(item.id)}"><img src="${blobStreamUrl(item.id)}" loading="lazy" alt="preview"/></div>
+        <div>
+          <div style="font-weight:600;margin-bottom:4px;">${esc(item.title)}</div>
+          <div class="meta">${esc(item.mimeType)} · ${fmtBytes(item.sizeBytes)}</div>
+          <div class="meta" style="margin-top:6px;">点击左侧预览可查看大图，点「复制图片」可直接 Ctrl+V 粘贴。</div>
+        </div>
+      </div>`;
+    } else {
+      bodyHtml = `<div class="file-box" style="cursor:pointer;" data-act="copyItem" data-arg="${esc(item.id)}">
+        <div class="file-ico">FILE</div>
+        <div style="min-width:0;flex:1;">
+          <div style="font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(item.title)}</div>
+          <div class="meta">${esc(item.mimeType)} · ${fmtBytes(item.sizeBytes)}</div>
+        </div>
+      </div>`;
+    }
+
+    return `<div class="clip-card ${copied ? 'copied' : ''}">
+      <div class="clip-head">
+        <span class="tag ${item.kind}">${kindLabel}</span>
+        <span class="meta">💻 ${esc(devLabel)} · ${fmtRel(item.createdAt)} · ${fmtBytes(item.sizeBytes)}</span>
+        <div class="spacer"></div>
+        ${item.kind === 'text' ? `<button class="btn btn-sm ${matchedFav ? 'btn-fav-active' : ''}" data-act="toggleFavoriteForItem" data-arg="${esc(item.id)}">${matchedFav ? '★ 已收藏' : '☆ 收藏'}</button>` : ''}
+        ${matchedFav ? `<button class="btn btn-sm" title="修改此条常用调用句" data-act="openFavoriteModal" data-arg="${esc(matchedFav.id)}">✎</button>` : ''}
+        <button class="btn btn-primary btn-sm" data-act="copyItem" data-arg="${esc(item.id)}">${copyLabel}</button>
+        ${item.kind !== 'text' ? `<button class="btn btn-sm" data-act="saveItem" data-arg="${esc(item.id)}">另存为</button>` : ''}
+        <button class="icon-btn" title="删除" data-act="deleteItem" data-arg="${esc(item.id)}">🗑</button>
+      </div>
+      ${bodyHtml}
+    </div>`;
+  }).join('');
+
+  // 仅为当前展示的图片条目按需拉取预览
+  list.filter(i => i.kind === 'image').forEach(i => loadImagePreview(i.id));
+}
+
+function loadWinUsage() {
+  try { return JSON.parse(localStorage.getItem('joshbox.winToolUsage') || '{}') || {}; } catch { return {}; }
+}
+function recordWinUsage(id) {
+  const usage = loadWinUsage();
+  const prev = usage[id] || { count: 0, lastAt: 0 };
+  usage[id] = { count: (prev.count || 0) + 1, lastAt: Date.now() };
+  try { localStorage.setItem('joshbox.winToolUsage', JSON.stringify(usage)); } catch {}
+  renderSidebarFrequent();
+}
+function renderSidebarFrequent() {
+  const usage = loadWinUsage();
+  const sorted = visibleWinTools().sort((a, b) => {
+    const ua = usage[a.id] || { count: 0, lastAt: 0 };
+    const ub = usage[b.id] || { count: 0, lastAt: 0 };
+    if (ub.count !== ua.count) return ub.count - ua.count;
+    return ub.lastAt - ua.lastAt;
+  });
+  const el = document.getElementById('sb-frequent-list');
+  if (!el) return;
+  el.innerHTML = sorted.map(t => {
+    const cnt = (usage[t.id] && usage[t.id].count) || 0;
+    const tip = cnt > 0 ? `${t.name}（已调用 ${cnt} 次）` : t.name;
+    return `<div class="nav-item" data-act="runWinToolFromSidebar" data-arg="${esc(t.id)}" title="${esc(tip)}">
+      <span>${t.ico}</span><span class="sb-text">${esc(t.name)}</span>
+      ${cnt > 0 ? `<span class="nav-count sb-text">${cnt}</span>` : ''}
+    </div>`;
+  }).join('');
+}
+
+function renderWinTools() {
+  document.getElementById('win-tools-grid').innerHTML = visibleWinTools().map(t => `
+    <div class="tool-card" data-act="runWinTool" data-arg="${esc(t.id)}">
+      <h4>${esc(t.title)}</h4>
+      <p>${esc(t.desc)}</p>
+    </div>
+  `).join('');
+  renderSidebarFrequent();
+}
+
+async function runWinTool(id) {
+  const tool = WIN_TOOLS.find(t => t.id === id);
+  if (!tool) return;
+  const title = tool.title;
+  recordWinUsage(id);
+  const con = document.getElementById('tool-console');
+  con.textContent = `▶ 正在按需执行：${title}…\n`;
+  try {
+    const res = await ipcCall('winTool.run', { id });
+    con.textContent += (res.output || '执行完成') + '\n✓ 完成';
+  } catch (e) {
+    con.textContent += '✗ 失败：' + e.message;
+  }
+}
+
+function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+async function openAccountModal() {
+  document.getElementById('account-modal').classList.remove('hidden');
+  renderAccountModal();
+  if (state.app && state.app.isSignedIn) {
+    try {
+      const me = await ipcCall('auth.me');
+      state.devices = me.devices || [];
+      renderAccountModal();
+    } catch (e) {
+      state.app.isSignedIn = false;
+      state.app.email = null;
+      updateAuthUI();
+      renderAccountModal(e.message);
+    }
+  }
+}
+
+function renderAccountModal(errMsg = '', infoMsg = '') {
+  const signed = !!(state.app && state.app.isSignedIn);
+  document.getElementById('account-modal-title').textContent = signed ? '账号与多机同步' : '邮箱登录';
+  const body = document.getElementById('account-modal-body');
+  const alerts = (errMsg ? `<div class="banner err" style="border-radius:8px;margin-bottom:12px;">${esc(errMsg)}</div>` : '')
+    + (infoMsg ? `<div class="banner ok" style="border-radius:8px;margin-bottom:12px;">${esc(infoMsg)}</div>` : '');
+
+  if (!signed) {
+    body.innerHTML = alerts + `
+      <p style="margin:0 0 14px;color:var(--muted);line-height:1.6;">
+        不用设密码，在邮件里点确认就能登录。用与 Mac 版相同的邮箱，支持 Mac 与 Windows 多台电脑同时在线共享云剪贴板。
+      </p>
+      <div class="field">
+        <label>邮箱地址</label>
+        <div class="row">
+          <input class="input" id="login-email" placeholder="name@example.com" value="${esc(state.loginEmail)}" />
+          <button class="btn" id="btn-send-code" onclick="doRequestCode()">${state.codeSent ? '重新发送' : '发送登录邮件'}</button>
+        </div>
+      </div>
+      ${state.codeSent && state.pairNumber ? `<div style="text-align:center;margin:6px 0 16px;">
+        <div style="font-size:48px;font-weight:700;line-height:1.1;">${esc(String(state.pairNumber))}</div>
+        <div style="color:var(--muted);margin-top:6px;">在邮件里点「确认登录」，再点这个数字</div>
+      </div>` : ''}
+      ${state.codeSent ? `<div class="field">
+        <label>或者输入邮件里的 6 位验证码</label>
+        <div class="row">
+          <input class="input" id="login-code" placeholder="输入 6 位数字" maxlength="6" />
+          <button class="btn btn-primary" id="btn-verify" onclick="doVerifyCode()">登录</button>
+        </div>
+      </div>` : ''}
+    `;
+  } else {
+    const devHtml = state.devices.length
+      ? state.devices.map(d => `<div class="device-row">
+          <div>
+            <div style="font-weight:600;">${esc(d.deviceName)} ${d.isCurrent ? '<span style="color:var(--green);font-size:11px;">(本机)</span>' : ''}</div>
+            <div class="meta">${esc(d.platform)}</div>
+          </div>
+          ${!d.isCurrent ? `<button class="btn btn-danger btn-sm" data-act="doLogoutDevice" data-arg="${esc(d.deviceId)}">下线</button>` : ''}
+        </div>`).join('')
+      : '<div class="meta">正在加载设备列表…</div>';
+
+    body.innerHTML = alerts + `
+      <div class="device-row" style="margin-bottom:14px;">
+        <div>
+          <div style="font-size:15px;font-weight:600;">${esc(state.app.email)}</div>
+          <div class="meta">当前设备：${esc(state.app.deviceName)} · Windows</div>
+        </div>
+        <button class="btn btn-danger btn-sm" onclick="doLogoutDevice('')">退出登录</button>
+      </div>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:8px;">已登录设备（Mac 与 Windows 同时在线）</div>
+      ${devHtml}
+    `;
+  }
+}
+
+async function doRequestCode() {
+  const email = (document.getElementById('login-email').value || '').trim();
+  if (!email) return;
+  state.loginEmail = email;
+  try {
+    stopLinkPoll();
+    const res = await ipcCall('auth.requestCode', { email });
+    state.codeSent = true;
+    state.pairNumber = res.pick || null;
+    renderAccountModal('', res.devCode ? ('开发模式验证码：' + res.devCode) : ('登录邮件已发到 ' + email));
+    if (res.pendingId) startLinkPoll(res.pendingId);
+  } catch (e) {
+    renderAccountModal(e.message);
+  }
+}
+
+// 邮件确认登录：原窗口每 2 秒问一次，确认后自动登进
+function stopLinkPoll() {
+  if (state.linkPollTimer) clearTimeout(state.linkPollTimer);
+  state.linkPollTimer = null;
+  state.pairNumber = null;
+}
+
+function startLinkPoll(pendingId) {
+  const tick = async () => {
+    state.linkPollTimer = null;
+    let res;
+    try { res = await ipcCall('auth.pollLink', { pendingId }); } catch { res = { state: 'pending' }; }
+    if (!state.pairNumber) return; // 已停止（改用验证码或重发）
+    if (res.state === 'pending') { state.linkPollTimer = setTimeout(tick, 2000); return; }
+    if (res.state === 'expired') { stopLinkPoll(); renderAccountModal('确认链接已失效，请输入验证码或重发'); return; }
+    stopLinkPoll();
+    onSignedIn(res.email, res.isOwner);
+  };
+  state.linkPollTimer = setTimeout(tick, 2000);
+}
+
+function onSignedIn(email, isOwner) {
+  state.app.isSignedIn = true;
+  state.app.email = email;
+  state.app.isOwner = !!isOwner;
+  state.codeSent = false;
+  updateAuthUI();
+  closeModal('account-modal');
+  showBanner('ok', '登录成功，已连接多设备云剪贴板');
+  refreshClipboard();
+}
+
+async function doVerifyCode() {
+  const email = (document.getElementById('login-email').value || '').trim();
+  const code = (document.getElementById('login-code').value || '').trim();
+  try {
+    const res = await ipcCall('auth.verifyCode', { email, code });
+    stopLinkPoll();
+    onSignedIn(res.email, res.isOwner);
+  } catch (e) {
+    renderAccountModal(e.message);
+  }
+}
+
+async function doLogoutDevice(deviceId) {
+  try {
+    await ipcCall('auth.logout', deviceId ? { deviceId } : {});
+    if (!deviceId || deviceId === state.app.deviceId) {
+      state.app.isSignedIn = false;
+      state.app.email = null;
+      state.items = [];
+      state.imageCache.clear();
+      updateAuthUI();
+      renderAccountModal('', '已退出当前设备');
+    } else {
+      const me = await ipcCall('auth.me');
+      state.devices = me.devices || [];
+      renderAccountModal('', '已下线该设备');
+    }
+  } catch (e) {
+    renderAccountModal(e.message);
+  }
+}
+
+function openSettingsModal() {
+  document.getElementById('set-sync-url').value = state.app.syncServerUrl || '';
+  document.getElementById('set-device-info').textContent = `${state.app.deviceName} (${state.app.deviceId})`;
+  document.getElementById('settings-modal').classList.remove('hidden');
+}
+
+// 共用改进留言表单（JoshLabsFeedback，feedback.joshlabs.app），用系统默认浏览器打开，与 macOS 设置页同源
+function buildFeedbackUrl(version) {
+  const params = new URLSearchParams({
+    app: 'joshbox',
+    v: String(version || '').trim(),
+    p: 'windows',
+    r: 'settings',
+  });
+  return `https://feedback.joshlabs.app/?${params.toString()}`;
+}
+
+// 按条目 id 到本地状态里取链接，不接受页面上任何字符串；仅放行 http/https
+function openHttpUrl(url) {
+  const u = String(url || '').trim();
+  if (!/^https?:\/\/\S+$/.test(u)) return;
+  return ipcCall('system.openUrl', { url: u });
+}
+function openItemUrl(id) {
+  const item = state.items.find(x => x.id === id);
+  if (!item || item.kind !== 'text') return;
+  return openHttpUrl(item.textContent || item.title);
+}
+function openAppSite(id) {
+  const app = visibleApps().find(a => a.id === id);
+  if (!app) return;
+  return openHttpUrl(app.downloadUrl);
+}
+
+// 事件委托：页面上所有动态生成的按钮只带 data-act（动作名）与 data-arg（条目 id），
+// 绝不把数据拼进事件代码。动作名只认下面的白名单。
+const UI_ACTIONS = {
+  noop: () => {},
+  setAppsCategory: (a) => setAppsCategory(a),
+  toggleSelectApp: (a) => toggleSelectApp(a),
+  installSingleApp: (a) => installSingleApp(a),
+  openAppSite: (a) => openAppSite(a),
+  copyFavorite: (a) => copyFavorite(a),
+  openFavoriteModal: (a) => openFavoriteModal(a),
+  deleteFavorite: (a) => deleteFavorite(a),
+  copyItem: (a) => copyItem(a),
+  openItemUrl: (a) => openItemUrl(a),
+  openLightbox: (a) => openLightbox(a),
+  toggleFavoriteForItem: (a) => toggleFavoriteForItem(a),
+  saveItem: (a) => saveItem(a),
+  deleteItem: (a) => deleteItem(a),
+  runWinTool: (a) => runWinTool(a),
+  runWinToolFromSidebar: (a) => { switchTab('tools'); runWinTool(a); },
+  doLogoutDevice: (a) => doLogoutDevice(a),
+};
+function dispatchUiAction(el, evtType) {
+  const ds = (el && el.dataset) || {};
+  if ((ds.evt || 'click') !== evtType) return;
+  if (!Object.prototype.hasOwnProperty.call(UI_ACTIONS, ds.act)) return;
+  return UI_ACTIONS[ds.act](ds.arg);
+}
+['click', 'change'].forEach(type => {
+  document.addEventListener(type, e => {
+    const el = e.target && e.target.closest ? e.target.closest('[data-act]') : null;
+    if (el) dispatchUiAction(el, type);
+  });
+});
+
+function openFeedbackForm() {
+  const url = buildFeedbackUrl(state.app && state.app.version);
+  return ipcCall('system.openUrl', { url }).catch(e => {
+    showBanner('err', (e && e.message) ? e.message : '打开改进建议页面失败');
+  });
+}
+
+async function saveSettings() {
+  const syncServerUrl = document.getElementById('set-sync-url').value.trim();
+  const currentUrl = (state.app && state.app.syncServerUrl) || '';
+  const urlChanged = !!syncServerUrl && syncServerUrl !== currentUrl;
+  if (urlChanged) {
+    // 同步服务器地址只允许 https；改地址等于把登录凭证和剪贴板内容发往新地址，必须由用户确认
+    if (!/^https:\/\/\S+$/i.test(syncServerUrl)) {
+      showBanner('err', '同步服务器地址必须以 https:// 开头');
+      return;
+    }
+    if (!confirm('要把同步服务器改成：\n' + syncServerUrl + '\n\n之后你的登录凭证和剪贴板内容都会发到这个地址。确定要改吗？')) return;
+  }
+  try {
+    const payload = urlChanged ? { syncServerUrl, confirmUrlChange: true } : {};
+    await ipcCall('config.save', payload);
+    if (urlChanged) state.app.syncServerUrl = syncServerUrl;
+    closeModal('settings-modal');
+    showBanner('ok', '设置已保存');
+  } catch (e) {
+    showBanner('err', e.message);
+  }
+}
+
+async function triggerSilentUpdateCheck() {
+  try {
+    const res = await ipcCall('app.checkUpdate');
+    if (res && res.updatedVersion) {
+      window.__joshboxOnHostUpdated({ version: res.updatedVersion });
+    } else if (res && res.rejected) {
+      showBanner('err', res.rejected);
+    }
+  } catch {}
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    const openModals = ['account-modal', 'settings-modal', 'lightbox-modal', 'fav-modal']
+      .filter(id => {
+        const el = document.getElementById(id);
+        return el && !el.classList.contains('hidden');
+      });
+    if (openModals.length > 0) {
+      e.preventDefault();
+      closeModal(openModals[openModals.length - 1]);
+      return;
+    }
+  }
+  if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'v') {
+    if (state.tab === 'clipboard' && state.app && state.app.isSignedIn) {
+      e.preventDefault();
+      pasteFromSystem();
+    }
+  } else if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'k') {
+    e.preventDefault();
+    if (state.tab === 'apps') {
+      const el = document.getElementById('apps-search');
+      if (el) { el.focus(); el.select(); }
+    } else {
+      switchTab('clipboard');
+      const el = document.getElementById('quick-text');
+      if (el) { el.focus(); el.select(); }
+    }
+  }
+});
+document.getElementById('quick-text').addEventListener('keydown', e => {
+  if (e.key === 'Enter') { e.preventDefault(); sendQuickText(); }
+});
+
+function applyTheme(mode) {
+  const theme = mode === 'light' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', theme);
+  try { localStorage.setItem('joshbox.theme', theme); } catch {}
+  const btn = document.getElementById('btn-theme-toggle');
+  if (btn) {
+    btn.textContent = theme === 'light' ? '🌙' : '☀️';
+    btn.title = theme === 'light' ? '切换深色界面' : '切换浅色界面';
+  }
+  const btmBtn = document.getElementById('btn-bottom-theme');
+  if (btmBtn) {
+    btmBtn.textContent = theme === 'light' ? '🌙 深色' : '☀️ 浅色';
+    btmBtn.title = theme === 'light' ? '切换到深色界面' : '切换到浅色界面';
+  }
+  const dBtn = document.getElementById('theme-opt-dark');
+  const lBtn = document.getElementById('theme-opt-light');
+  if (dBtn && lBtn) {
+    dBtn.classList.toggle('btn-primary', theme === 'dark');
+    lBtn.classList.toggle('btn-primary', theme === 'light');
+  }
+}
+
+function toggleTheme() {
+  const cur = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+  applyTheme(cur === 'light' ? 'dark' : 'light');
+}
+
+function setClipCompactTab(tab) {
+  const split = document.getElementById('clip-split');
+  if (!split) return;
+  split.setAttribute('data-compact-tab', tab);
+  const pf = document.getElementById('pill-compact-fav');
+  const pr = document.getElementById('pill-compact-rec');
+  const nb = document.getElementById('btn-compact-new-fav');
+  if (pf) pf.classList.toggle('active', tab === 'favorites');
+  if (pr) pr.classList.toggle('active', tab === 'recent');
+  if (nb) nb.classList.toggle('hidden', tab !== 'favorites');
+}
+
+function syncResponsiveSidebar() {
+  const sb = document.getElementById('sidebar');
+  const resizer = document.getElementById('sidebar-resizer');
+  const topbar = document.getElementById('compact-topbar');
+  if (!sb) return;
+  if (sb.classList.contains('drawer-open')) return;
+
+  let savedW = 226;
+  let manualMode = 2; // 2=expanded, 1=icons, 0=hidden
+  try {
+    savedW = parseInt(localStorage.getItem('joshbox.sbWidth') || '226', 10) || 226;
+    const m = localStorage.getItem('joshbox.sbMode');
+    if (m !== null) manualMode = parseInt(m, 10);
+  } catch {}
+
+  const winW = window.innerWidth || 960;
+  const allowed = winW < 480 ? 0 : (winW < 660 ? 1 : 2);
+  const effective = Math.min(manualMode, allowed);
+
+  sb.classList.toggle('hidden-sb', effective === 0);
+  sb.classList.toggle('collapsed', effective === 1);
+  if (resizer) resizer.classList.toggle('hidden', effective === 0);
+  if (topbar) topbar.classList.toggle('hidden', effective !== 0);
+  const clampedSbW = Math.max(168, Math.min(360, savedW));
+  if (effective === 2) {
+    sb.style.width = clampedSbW + 'px';
+  }
+
+  const leftOccupied = effective === 0 ? 0 : (effective === 1 ? 66 : clampedSbW);
+  const mainAvailW = winW - leftOccupied;
+  const clipSplit = document.getElementById('clip-split');
+  if (clipSplit) {
+    clipSplit.classList.toggle('right-collapsed', mainAvailW < 600);
+  }
+}
+
+function closeDrawerOverlay() {
+  const sb = document.getElementById('sidebar');
+  const mask = document.getElementById('drawer-mask');
+  if (sb) sb.classList.remove('drawer-open');
+  if (mask) mask.classList.add('hidden');
+  syncResponsiveSidebar();
+}
+
+function openSidebarFromCompact() {
+  const winW = window.innerWidth || 960;
+  if (winW >= 480) {
+    try { localStorage.setItem('joshbox.sbMode', winW >= 660 ? '2' : '1'); } catch {}
+    syncResponsiveSidebar();
+  } else {
+    const sb = document.getElementById('sidebar');
+    const mask = document.getElementById('drawer-mask');
+    if (sb) {
+      sb.classList.remove('hidden-sb', 'collapsed');
+      sb.classList.add('drawer-open');
+    }
+    if (mask) mask.classList.remove('hidden');
+  }
+}
+
+function toggleSidebarCollapse() {
+  const sb = document.getElementById('sidebar');
+  if (sb && sb.classList.contains('drawer-open')) {
+    closeDrawerOverlay();
+    return;
+  }
+  let manualMode = 2;
+  try {
+    const m = localStorage.getItem('joshbox.sbMode');
+    if (m !== null) manualMode = parseInt(m, 10);
+  } catch {}
+  const nextMode = manualMode === 2 ? 1 : 2;
+  try { localStorage.setItem('joshbox.sbMode', String(nextMode)); } catch {}
+  syncResponsiveSidebar();
+}
+
+(function initSidebarResizer() {
+  const resizer = document.getElementById('sidebar-resizer');
+  const sb = document.getElementById('sidebar');
+  if (!resizer || !sb) return;
+  let dragging = false;
+  resizer.addEventListener('dblclick', toggleSidebarCollapse);
+  resizer.addEventListener('mousedown', e => {
+    e.preventDefault();
+    dragging = true;
+    resizer.classList.add('dragging');
+  });
+  window.addEventListener('mousemove', e => {
+    if (!dragging) return;
+    const x = e.clientX;
+    if (x < 36) {
+      try { localStorage.setItem('joshbox.sbMode', '0'); } catch {}
+    } else if (x < 126) {
+      try { localStorage.setItem('joshbox.sbMode', '1'); } catch {}
+    } else {
+      const w = Math.max(168, Math.min(360, x));
+      try {
+        localStorage.setItem('joshbox.sbWidth', String(Math.round(w)));
+        localStorage.setItem('joshbox.sbMode', '2');
+      } catch {}
+    }
+    syncResponsiveSidebar();
+  });
+  window.addEventListener('mouseup', () => {
+    if (!dragging) return;
+    dragging = false;
+    resizer.classList.remove('dragging');
+  });
+  window.addEventListener('resize', syncResponsiveSidebar);
+})();
+
+window.__joshboxOnHostUpdated = function(info) {
+  if (!info || !info.version) return;
+  const verEl = document.getElementById('ver-label');
+  if (verEl) {
+    verEl.innerHTML = `<span style="color:var(--cyan);cursor:pointer;font-weight:600;" title="新版本已在后台无感安装完毕；点击立即重启，或正常关闭窗口下次打开自动生效" onclick="ipcCall('app.relaunch')">✨ 已升 v${esc(info.version)} · 点此重启</span>`;
+  }
+  const stagedBtn = document.getElementById('bottom-staged-btn');
+  const stagedTxt = document.getElementById('bottom-staged-text');
+  if (stagedBtn && stagedTxt) {
+    stagedTxt.textContent = `✨ v${info.version} 已无感就绪 · 点此重启（或关窗自动换新）`;
+    stagedBtn.classList.remove('hidden');
+  }
+};
+
+window.__joshboxOnClipChanged = function(res) {
+  if (!state.autoCapture || !res || !res.changed || !res.text) return;
+  if (res.item) {
+    insertRecentItem(res.item, res.text);
+  } else {
+    const now = Date.now();
+    const firstLine = (res.text.trim().split(/\r?\n/)[0] || '文本').slice(0, 100);
+    insertRecentItem({
+      id: 'local-' + now,
+      kind: 'text',
+      title: firstLine,
+      mimeType: 'text/plain',
+      textContent: res.text,
+      sizeBytes: new Blob([res.text]).size,
+      deviceId: state.app ? state.app.deviceId : 'local',
+      deviceName: state.app ? state.app.deviceName : 'Windows',
+      createdAt: now
+    }, res.text);
+  }
+  if (state.tab === 'clipboard') renderClipboardList();
+};
+
+(async function boot() {
+  let savedTheme = 'dark';
+  try { savedTheme = localStorage.getItem('joshbox.theme') || 'dark'; } catch {}
+  applyTheme(savedTheme);
+  loadLocalClipboardCache();
+  syncResponsiveSidebar();
+  renderWinTools();
+  state.app = await ipcCall('app.init');
+  if (typeof state.app.autoCapture === 'boolean') {
+    state.autoCapture = state.app.autoCapture;
+    syncAutoCaptureButton();
+  }
+  syncResponsiveSidebar();
+  updateAuthUI();
+  if (state.app.isSignedIn) {
+    refreshClipboard();
+  }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,26 @@
+[package]
+name = "joshbox-windows"
+version = "0.3.4"
+edition = "2021"
+description = "JoshBox for Windows - 极轻按需工具箱与跨设备云剪贴板"
+
+[dependencies]
+arboard = "3.4"
+dirs = "5.0"
+image = { version = "0.25", default-features = false, features = ["png", "jpeg"] }
+rfd = "0.15"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+sha2 = "0.10"
+tao = "0.30"
+ureq = { version = "2.10", default-features = false, features = ["tls", "json"] }
+uuid = { version = "1.11", features = ["v4"] }
+wry = "0.47"
+ed25519-dalek = { version = "2.1", default-features = false }
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+strip = true
+panic = "abort"

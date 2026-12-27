@@ -1,0 +1,191 @@
+/**
+ * JoshBox 单一系统色彩总表（Web / Windows WebView2 唯一 CSS 色值真源）
+ * 业务模板与脚本严禁私自硬编码 #hex / rgb() / hsl()，统一引用本文件语义变量。
+ */
+:root {
+  color-scheme: dark;
+  --sidebar: #202226;
+  --canvas: #18181b;
+  --card: rgba(255, 255, 255, 0.045);
+  --card-hover: rgba(255, 255, 255, 0.075);
+  --fav-pane-bg: rgba(255, 255, 255, 0.015);
+  --device-row-bg: rgba(255, 255, 255, 0.04);
+  --apps-console-wrap-bg: rgba(255, 255, 255, 0.02);
+  --login-prompt-bg: rgba(72, 201, 245, 0.09);
+
+  --border: rgba(255, 255, 255, 0.085);
+  --border-hover: rgba(255, 255, 255, 0.16);
+  --border-strong: rgba(255, 255, 255, 0.18);
+  --modal-border: rgba(255, 255, 255, 0.12);
+  --divider: rgba(255, 255, 255, 0.07);
+  --divider-subtle: rgba(255, 255, 255, 0.06);
+  --divider-strong: rgba(255, 255, 255, 0.08);
+  --resizer-active: rgba(72, 201, 245, 0.45);
+
+  --nav-hover: rgba(255, 255, 255, 0.06);
+  --nav-active: rgba(255, 255, 255, 0.12);
+  --pill-active-bg: rgba(255, 255, 255, 0.13);
+  --account-hover: rgba(255, 255, 255, 0.05);
+  --icon-btn-hover: rgba(255, 255, 255, 0.08);
+
+  --input-bg: rgba(255, 255, 255, 0.05);
+  --focus-ring: rgba(72, 201, 245, 0.55);
+  --preview-bg: rgba(0, 0, 0, 0.25);
+  --thumb-bg: rgba(0, 0, 0, 0.32);
+  --file-box-bg: rgba(0, 0, 0, 0.22);
+  --console-bg: rgba(0, 0, 0, 0.32);
+  --console-fg: #e4e4e7;
+  --lightbox-bg: #0f1013;
+  --modal-bg: #222429;
+  --drawer-mask-bg: rgba(0, 0, 0, 0.35);
+  --modal-mask-bg: rgba(0, 0, 0, 0.62);
+
+  --text: #f4f4f5;
+  --text-strong: #ffffff;
+  --text-soft: rgba(255, 255, 255, 0.82);
+  --nav-fg: rgba(255, 255, 255, 0.78);
+  --text-on-accent: #ffffff;
+  --muted: #a1a1aa;
+  --dot-offline: rgba(255, 255, 255, 0.25);
+
+  --btn-bg: rgba(255, 255, 255, 0.06);
+  --btn-hover: rgba(255, 255, 255, 0.11);
+  --btn-primary-bg: #2563eb;
+  --btn-primary-border: #3b82f6;
+  --btn-primary-hover: #1d4ed8;
+  --checkbox-accent: #3b82f6;
+  --btn-danger-border: rgba(248, 113, 113, 0.3);
+  --btn-danger-hover: rgba(248, 113, 113, 0.14);
+
+  --cyan: #48c9f5;
+  --cyan-soft: rgba(72, 201, 245, 0.14);
+  --cyan-tag-bg: rgba(72, 201, 245, 0.15);
+  --cyan-border: rgba(72, 201, 245, 0.22);
+  --cyan-border-hover: rgba(72, 201, 245, 0.55);
+  --cyan-border-selected: rgba(72, 201, 245, 0.75);
+  --tool-card-grad-start: rgba(72, 201, 245, 0.08);
+  --tool-card-grad-end: rgba(255, 255, 255, 0.03);
+  --tool-card-hover-start: rgba(72, 201, 245, 0.14);
+  --tool-card-hover-end: rgba(255, 255, 255, 0.05);
+
+  --green: #4ade80;
+  --green-tag-bg: rgba(74, 222, 128, 0.15);
+  --green-copied-bg: rgba(74, 222, 128, 0.085);
+  --green-copied-border: rgba(74, 222, 128, 0.72);
+
+  --purple: #b87cf8;
+  --purple-tag-bg: rgba(184, 124, 248, 0.16);
+  --ai-pill-fg: #d8b4fe;
+  --ai-pill-bg: rgba(168, 85, 247, 0.24);
+  --ai-card-grad-start: rgba(168, 85, 247, 0.12);
+  --ai-card-grad-end: rgba(255, 255, 255, 0.035);
+  --ai-card-border: rgba(168, 85, 247, 0.26);
+
+  --orange: #fb923c;
+  --orange-fav-bg: rgba(251, 146, 60, 0.14);
+  --orange-fav-border: rgba(251, 146, 60, 0.45);
+  --red: #f87171;
+
+  --banner-ok-bg: rgba(74, 222, 128, 0.12);
+  --banner-ok-fg: #bbf7d0;
+  --banner-err-bg: rgba(251, 146, 60, 0.14);
+  --banner-err-fg: #fed7aa;
+
+  --card-shadow: none;
+  --drawer-shadow: 6px 0 24px rgba(0, 0, 0, 0.38);
+  --modal-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --sidebar: #f1f3f6;
+  --canvas: #f8f9fb;
+  --card: #ffffff;
+  --card-hover: #fcfdff;
+  --fav-pane-bg: #f4f6fa;
+  --device-row-bg: #f1f5f9;
+  --apps-console-wrap-bg: rgba(15, 23, 42, 0.025);
+  --login-prompt-bg: rgba(2, 132, 199, 0.08);
+
+  --border: rgba(15, 23, 42, 0.10);
+  --border-hover: rgba(15, 23, 42, 0.22);
+  --border-strong: rgba(15, 23, 42, 0.24);
+  --modal-border: rgba(15, 23, 42, 0.12);
+  --divider: rgba(15, 23, 42, 0.08);
+  --divider-subtle: rgba(15, 23, 42, 0.06);
+  --divider-strong: rgba(15, 23, 42, 0.09);
+  --resizer-active: rgba(2, 132, 199, 0.40);
+
+  --nav-hover: rgba(15, 23, 42, 0.05);
+  --nav-active: rgba(15, 23, 42, 0.09);
+  --pill-active-bg: rgba(15, 23, 42, 0.09);
+  --account-hover: rgba(15, 23, 42, 0.045);
+  --icon-btn-hover: rgba(15, 23, 42, 0.06);
+
+  --input-bg: #ffffff;
+  --focus-ring: rgba(2, 132, 199, 0.48);
+  --preview-bg: #f1f5f9;
+  --thumb-bg: #e2e8f0;
+  --file-box-bg: #f1f5f9;
+  --console-bg: #f1f5f9;
+  --console-fg: #18181b;
+  --lightbox-bg: #0f172a;
+  --modal-bg: #ffffff;
+  --drawer-mask-bg: rgba(15, 23, 42, 0.28);
+  --modal-mask-bg: rgba(15, 23, 42, 0.45);
+
+  --text: #18181b;
+  --text-strong: #0f172a;
+  --text-soft: #3f3f46;
+  --nav-fg: #3f3f46;
+  --text-on-accent: #ffffff;
+  --muted: #64748b;
+  --dot-offline: rgba(15, 23, 42, 0.22);
+
+  --btn-bg: #ffffff;
+  --btn-hover: #f1f5f9;
+  --btn-primary-bg: #2563eb;
+  --btn-primary-border: #2563eb;
+  --btn-primary-hover: #1d4ed8;
+  --checkbox-accent: #2563eb;
+  --btn-danger-border: rgba(220, 38, 38, 0.28);
+  --btn-danger-hover: rgba(220, 38, 38, 0.10);
+
+  --cyan: #0284c7;
+  --cyan-soft: rgba(2, 132, 199, 0.12);
+  --cyan-tag-bg: rgba(2, 132, 199, 0.13);
+  --cyan-border: rgba(2, 132, 199, 0.22);
+  --cyan-border-hover: rgba(2, 132, 199, 0.48);
+  --cyan-border-selected: rgba(2, 132, 199, 0.72);
+  --tool-card-grad-start: rgba(2, 132, 199, 0.06);
+  --tool-card-grad-end: #ffffff;
+  --tool-card-hover-start: rgba(2, 132, 199, 0.11);
+  --tool-card-hover-end: #ffffff;
+
+  --green: #16a34a;
+  --green-tag-bg: rgba(22, 163, 74, 0.12);
+  --green-copied-bg: rgba(22, 163, 74, 0.08);
+  --green-copied-border: rgba(22, 163, 74, 0.65);
+
+  --purple: #7c3aed;
+  --purple-tag-bg: rgba(124, 58, 237, 0.12);
+  --ai-pill-fg: #7c3aed;
+  --ai-pill-bg: rgba(124, 58, 237, 0.12);
+  --ai-card-grad-start: rgba(124, 58, 237, 0.07);
+  --ai-card-grad-end: #ffffff;
+  --ai-card-border: rgba(124, 58, 237, 0.22);
+
+  --orange: #ea580c;
+  --orange-fav-bg: rgba(234, 88, 12, 0.11);
+  --orange-fav-border: rgba(234, 88, 12, 0.38);
+  --red: #dc2626;
+
+  --banner-ok-bg: rgba(22, 163, 74, 0.12);
+  --banner-ok-fg: #166534;
+  --banner-err-bg: rgba(234, 88, 12, 0.12);
+  --banner-err-fg: #9a3412;
+
+  --card-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+  --drawer-shadow: 6px 0 24px rgba(15, 23, 42, 0.16);
+  --modal-shadow: 0 20px 50px rgba(15, 23, 42, 0.18);
+}

@@ -1,0 +1,26 @@
+{
+  "id": "openbizbooks",
+  "name": "OpenBizBooks 开源商用记账",
+  "version": "1.2.0",
+  "kind": "web",
+  "runtime": "link",
+  "category": "商业与效率",
+  "icon": "dollarsign.circle.fill",
+  "eyebrow": "商业财务与税务 · Web / iOS / Android",
+  "summary": "企业、个体户与商业免费记账本：实况报表、发票工资、美加报税表导出",
+  "description": "给公司、商业与个体户的免费记账本：实况损益资产报表、报税助手、开票与工资管理、多人协作账本，支持美加优化报税表一键导出。",
+  "source": "official",
+  "audience": "public",
+  "homepage": "https://openbizbooks.com/",
+  "webEntry": "index.html",
+  "links": [
+    { "label": "打开 OpenBizBooks 官网", "url": "https://openbizbooks.com/", "primary": true },
+    { "label": "iOS App Store 获取", "url": "https://apps.apple.com/ca/app/joshmoney/id6780067998?uo=4", "primary": false },
+    { "label": "Google Play 获取", "url": "https://play.google.com/store/apps/details?id=ca.joshmoney.app", "primary": false }
+  ],
+  "highlights": [
+    { "title": "实况财务报表", "detail": "收入支出、应收应付、现金流实时汇总，随时掌握经营状况。" },
+    { "title": "美加报税表优化", "detail": "按北美小企业与个体户税表科目自动归类，报税季一键导出。" },
+    { "title": "发票 · 工资 · 多人账本", "detail": "内置开票追踪、员工薪资记录与团队分权限协同记账。" }
+  ]
+}

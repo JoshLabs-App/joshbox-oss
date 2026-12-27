@@ -1,0 +1,54 @@
+name: CI
+
+# Open-source CI: build + tests on push and PR (public repo, free minutes).
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: 零野生色值门禁 + 代码地图对齐 + SyncWorker 语法
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      - name: 安装 Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: 单一色彩总表零野生色值门禁
+        run: node Scripts/check-hardcoded-colors.mjs
+
+      - name: 校验代码地图同步 (docs/CODE_MAP.md)
+        run: node Scripts/gen-code-map.mjs --check
+
+      - name: SyncWorker 语法检查
+        run: node --check SyncWorker/src/index.js
+
+      - name: SyncWorker 单元测试
+        run: node --test SyncWorker/test/*.test.mjs
+
+  swift:
+    name: Swift 编译与单测 (macOS)
+    runs-on: macos-14
+    timeout-minutes: 15
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      # swift test 已包含编译，不再单独 swift build
+      - name: Swift 单元测试
+        run: swift test

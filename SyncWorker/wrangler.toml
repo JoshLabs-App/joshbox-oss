@@ -1,0 +1,20 @@
+name = "joshbox-sync"
+main = "src/index.js"
+compatibility_date = "2026-01-01"
+workers_dev = false
+
+routes = [
+  { pattern = "joshbox-sync.example.com", custom_domain = true }
+]
+
+[vars]
+FROM_EMAIL = "JoshBox <noreply@example.com>"
+DEV_MODE = "0"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "joshbox-sync"
+database_id = "YOUR_D1_DATABASE_ID"
+
+[triggers]
+crons = ["0 4 * * *"]

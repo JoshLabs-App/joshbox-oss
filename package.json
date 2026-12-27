@@ -1,0 +1,23 @@
+{
+  "name": "joshbox-workspace",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "map": "node Scripts/gen-code-map.mjs",
+    "map:check": "node Scripts/gen-code-map.mjs --check",
+    "check:colors": "node Scripts/check-hardcoded-colors.mjs",
+    "check": "npm run map:check && npm run check:colors && npm run check:boundaries && npm run check:consistency",
+    "clean:temp": "node Scripts/clean-temp.mjs",
+    "prepare": "node Scripts/install-git-hooks.mjs",
+    "hooks:install": "node Scripts/install-git-hooks.mjs",
+    "test:sync": "node --test SyncWorker/test/*.test.mjs",
+    "check:boundaries": "node Scripts/check-boundaries.mjs",
+    "test:audience": "node --test Windows/test/audience.test.mjs",
+    "test:win-ui": "node --test Windows/test/ui-injection.test.mjs",
+    "test:guards": "node --test Scripts/test/guards.test.mjs",
+    "check:consistency": "node Scripts/check-consistency.mjs",
+    "verify": "node Scripts/verify.mjs",
+    "test:feedback": "node --test Windows/test/feedback.test.mjs",
+    "test:release-safety": "node --test Scripts/test/release-safety.test.mjs"
+  }
+}

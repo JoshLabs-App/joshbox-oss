@@ -1,0 +1,24 @@
+{
+  "id": "goodpro",
+  "name": "好师傅 GoodPro",
+  "version": "1.1.0",
+  "kind": "web",
+  "runtime": "link",
+  "category": "商业与效率",
+  "icon": "wrench.and.screwdriver.fill",
+  "eyebrow": "本地生活服务对接 · Web App",
+  "summary": "多伦多本地维修安装师傅对接平台：发布需求、师傅报价、透明选定",
+  "description": "多伦多地区本地靠谱师傅快速对接：拍照发布需求，系统精准推送给对应工种师傅，师傅在线报价后由你自主选定。",
+  "source": "official",
+  "audience": "retired",
+  "homepage": "https://goodpro-alpha.vercel.app",
+  "webEntry": "index.html",
+  "links": [
+    { "label": "打开好师傅网页版", "url": "https://goodpro-alpha.vercel.app", "primary": true }
+  ],
+  "highlights": [
+    { "title": "极速发布需求", "detail": "支持图文描述水电、木工、安装、维修等各类居家与商业需求。" },
+    { "title": "认证师傅透明报价", "detail": "系统自动匹配对应技能师傅响应报价，省去盲目打电话询价。" },
+    { "title": "桌面与手机即点即用", "detail": "纯轻量 Web 应用，无需安装臃肿客户端。" }
+  ]
+}

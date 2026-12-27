@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>别学英语 (Unlearn English) & English +1</title>
+<link rel="stylesheet" href="../../Windows/src/tokens.css" />
+<script>
+(() => {
+  const mq = window.matchMedia('(prefers-color-scheme: light)');
+  const apply = () => document.documentElement.setAttribute('data-theme', mq.matches ? 'light' : 'dark');
+  apply();
+  if (mq.addEventListener) mq.addEventListener('change', apply);
+})();
+</script>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0; padding: 28px 30px;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
+  color: var(--text); background: transparent;
+  line-height: 1.55;
+}
+.hero {
+  border: 1px solid var(--border);
+  background: var(--card);
+  border-radius: 16px;
+  padding: 22px 24px;
+  margin-bottom: 18px;
+}
+.eyebrow {
+  font-size: 11px; font-weight: 600; letter-spacing: 0.06em;
+  text-transform: uppercase; color: var(--cyan); margin: 0 0 6px;
+}
+h1 { margin: 0 0 8px; font-size: 22px; font-weight: 700; }
+.sub { margin: 0; font-size: 13.5px; color: var(--muted); max-width: 640px; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+.btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 9px 16px; border-radius: 10px; font-size: 13px; font-weight: 600;
+  cursor: pointer; border: 1px solid var(--border); background: var(--card);
+  color: var(--text); text-decoration: none; transition: filter 0.15s, transform 0.1s;
+}
+.btn:hover { filter: brightness(1.08); }
+.btn-primary {
+  background: linear-gradient(135deg, var(--cyan), var(--btn-primary-bg));
+  color: var(--text-on-accent); border: none;
+}
+.grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+}
+.card {
+  border: 1px solid var(--border); background: var(--card);
+  border-radius: 12px; padding: 15px 16px;
+}
+.card h3 { margin: 0 0 5px; font-size: 14px; font-weight: 600; }
+.card p { margin: 0; font-size: 12.5px; color: var(--muted); }
+.toast {
+  position: fixed; bottom: 18px; right: 22px; padding: 8px 14px;
+  border-radius: 8px; background: var(--green); color: var(--canvas); font-size: 12px;
+  font-weight: 600; opacity: 0; pointer-events: none; transition: opacity 0.2s;
+}
+.toast.on { opacity: 1; }
+</style>
+</head>
+<body>
+  <div class="hero">
+    <p class="eyebrow">剧情养成 RPG + 80 课体系训练 · Web & iOS</p>
+    <h1>别学英语 (Unlearn English) & English +1</h1>
+    <p class="sub">在多伦多街头用英语对话推进《十年之约》全配音剧情，或直接进入 English +1 完成从核心动词到雅思写作的 80 节实战演练。</p>
+    <div class="actions"><button class="btn btn-primary" onclick="go('https://unlearn-eng.pages.dev/')">启动《别学英语》网页版</button>
+<button class="btn " onclick="go('https://joshlabs.app/english/')">启动 English +1 (80课网页版)</button>
+<button class="btn " onclick="go('https://apps.apple.com/app/id6808794026')">《别学英语》iOS App Store</button></div>
+  </div>
+  
+  <div class="grid"><div class="card"><h3>《十年之约》剧情驱动</h3><p>不再枯燥刷题，每一次英文回话直接决定剧情走向与角色关系。</p></div>
+<div class="card"><h3>English +1 八十节体系课</h3><p>从高频核心动词、口语造句一路练到严谨写作框架，进度保存在本机。</p></div>
+<div class="card"><h3>免注册即点即玩</h3><p>桌面浏览器与手机端均可随时接续学习。</p></div></div>
+  <div class="toast" id="toast">已复制链接到剪贴板</div>
+  <script>
+function go(url) {
+  if (window.joshbox && window.joshbox.openExternal) {
+    window.joshbox.openExternal(url);
+  } else {
+    window.open(url, '_blank');
+  }
+}
+function copyLink(url) {
+  if (window.joshbox && window.joshbox.copyText) {
+    window.joshbox.copyText(url);
+  } else if (navigator.clipboard) {
+    navigator.clipboard.writeText(url);
+  }
+  const t = document.getElementById('toast');
+  if (t) { t.classList.add('on'); setTimeout(() => t.classList.remove('on'), 1600); }
+}
+
+</script>
+</body>
+</html>

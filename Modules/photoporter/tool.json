@@ -1,0 +1,14 @@
+{
+  "id": "photoporter",
+  "name": "PhotoPorter 收箱",
+  "version": "1.0.4",
+  "kind": "app",
+  "category": "局域网传输",
+  "icon": "photo.on.rectangle.angled",
+  "summary": "局域网相册与文件高速收箱机：扫码配对，兼容安卓与 iPhone PhotoPorter 发送端",
+  "description": "原生 SwiftUI 轻量收箱机（不常驻后台）。局域网内接收安卓/iPhone 传来的照片、视频与手选文件，落盘前强制校验 SHA-256，支持 mDNS (_phonexfer._tcp) 自动重绑，按需安装至 ~/Applications/JoshBox/。",
+  "source": "official",
+  "audience": "public",
+  "appBundleName": "PhotoPorterMac.app",
+  "sourceAppPath": "build/apps/PhotoPorterMac.app"
+}

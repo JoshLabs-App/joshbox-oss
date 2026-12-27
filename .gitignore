@@ -1,0 +1,18 @@
+# 可再生重型编译与依赖目录统一外置到 /Users/you/Desktop/APP/TEMP/JoshBox-TEMP/（通过相对软链挂回）
+# 注意：软链条目严禁带尾部 "/"，确保 Git 同时忽略真实目录与符号链接
+.build
+build
+dist
+.worktrees
+node_modules
+Windows/target
+SyncWorker/node_modules
+SyncWorker/.wrangler
+SyncWorker/.dev.vars
+*.log
+*.tmp
+.DS_Store
+
+# 定时任务产物（每晚速度体检等）不进库
+docs/perf/nightly
+docs/perf/runs

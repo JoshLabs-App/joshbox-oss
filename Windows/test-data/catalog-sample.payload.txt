@@ -1,0 +1,14 @@
+joshbox-catalog-v2|2026-12-13T00:32:48Z
+host|0.3.3|https://joshlabs.app/joshbox/download/JoshBox-macOS.app.zip|3a143bcff9d70d246de84ebf1776841283837883198a536364adbc2e02c40654|https://joshlabs.app/joshbox/download/JoshBox-Windows.exe|e889b3683c7fe08c5a763e57dc2fa84db1ece7244f2f9bdd02c7cb9cb607fbc6
+build-cleaner|command|builtin|1.1.0|4706|9d73cd7ec64ecbaa4820021e3c905b09bfbeb87e002a217527d393bbbb4461a9|https://joshlabs.app/joshbox/packages/build-cleaner-1.1.0.zip|
+cabinet-x|web|link|1.1.0|5846|556ffebd73e088c1d9df4c5869c56331bc74df38f72fd20d469f91738e9a68fc|https://joshlabs.app/joshbox/packages/cabinet-x-1.1.0.zip|https://cabinetx.app/
+disk-cleaner|command|builtin|1.1.0|11347|1d696cdf7766033b977cd52df06b658828c66330fad0cd4e40bae49391d8154a|https://joshlabs.app/joshbox/packages/disk-cleaner-1.1.0.zip|
+durian-english|web|link|1.1.0|5767|5d0d136b304c2d16cac57865003edeee19ead7cbc35179db5b29b4f9a2b6a39a|https://joshlabs.app/joshbox/packages/durian-english-1.1.0.zip|https://durianenglish.joshlabs.app/
+jietuyi|web|link|1.1.0|5783|5ffb17fb6714f07537c21b725516f5e49a0d25bbc853b4716e4777d214d1d36a|https://joshlabs.app/joshbox/packages/jietuyi-1.1.0.zip|https://joshlabs.app/jietuyi/
+joshmoney|web|link|1.1.0|5810|ebb9ca59337c18461033a2db836ccb7cd1dc23e8eb72c6366c1fd9f198932be9|https://joshlabs.app/joshbox/packages/joshmoney-1.1.0.zip|https://joshlabs.app/joshmoney/
+keep-awake|command|builtin|1.1.0|2043|e80004c9066e851a704d0547cd38f38993ea774f35ccf69357d4734ff1fbd3be|https://joshlabs.app/joshbox/packages/keep-awake-1.1.0.zip|
+omb-usage-monitor|app|app|1.0.0|151269|c768fc386dba074b908c94ee12b6ee9f631c1ed8f73a165d00a5b0c4b58bce69|https://joshlabs.app/joshbox/packages/omb-usage-monitor-1.0.0.zip|
+photoporter|app|app|1.0.4|214633|edbb922e7a70a24d941239fd86e5318d88c43f4bc1b39c25661cacb1f501506a|https://joshlabs.app/joshbox/packages/photoporter-1.0.4.zip|
+selah|web|native|1.1.0|6480|8d931311bc4f1bd4dd81e92728f11dad7f15f72c4f1bcad208871dec601200c8|https://joshlabs.app/joshbox/packages/selah-1.1.0.zip|https://joshlabs.app/selah-my/
+system-monitor|app|app|1.1.0|1736053|8996f397a886806594d41665f94e855cdd4b1bf354e1279f62e22f9e358e77c2|https://joshlabs.app/joshbox/packages/system-monitor-1.1.0.zip|
+unlearn-english|web|link|1.1.0|5814|9cdde7db20cd27e8e8c8114f55232edbaf9983a47e20f7f945be12587dbf7f60|https://joshlabs.app/joshbox/packages/unlearn-english-1.1.0.zip|https://unlearn-eng.pages.dev/

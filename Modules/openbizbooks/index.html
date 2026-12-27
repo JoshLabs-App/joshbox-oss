@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>OpenBizBooks 开源商用记账</title>
+<link rel="stylesheet" href="../../Windows/src/tokens.css" />
+<script>
+(() => {
+  const mq = window.matchMedia('(prefers-color-scheme: light)');
+  const apply = () => document.documentElement.setAttribute('data-theme', mq.matches ? 'light' : 'dark');
+  apply();
+  if (mq.addEventListener) mq.addEventListener('change', apply);
+})();
+</script>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0; padding: 28px 30px;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
+  color: var(--text); background: transparent;
+  line-height: 1.55;
+}
+.hero {
+  border: 1px solid var(--border);
+  background: var(--card);
+  border-radius: 16px;
+  padding: 22px 24px;
+  margin-bottom: 18px;
+}
+.eyebrow {
+  font-size: 11px; font-weight: 600; letter-spacing: 0.06em;
+  text-transform: uppercase; color: var(--cyan); margin: 0 0 6px;
+}
+h1 { margin: 0 0 8px; font-size: 22px; font-weight: 700; }
+.sub { margin: 0; font-size: 13.5px; color: var(--muted); max-width: 640px; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+.btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 9px 16px; border-radius: 10px; font-size: 13px; font-weight: 600;
+  cursor: pointer; border: 1px solid var(--border); background: var(--card);
+  color: var(--text); text-decoration: none; transition: filter 0.15s, transform 0.1s;
+}
+.btn:hover { filter: brightness(1.08); }
+.btn-primary {
+  background: linear-gradient(135deg, var(--cyan), var(--btn-primary-bg));
+  color: var(--text-on-accent); border: none;
+}
+.grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+}
+.card {
+  border: 1px solid var(--border); background: var(--card);
+  border-radius: 12px; padding: 15px 16px;
+}
+.card h3 { margin: 0 0 5px; font-size: 14px; font-weight: 600; }
+.card p { margin: 0; font-size: 12.5px; color: var(--muted); }
+.toast {
+  position: fixed; bottom: 18px; right: 22px; padding: 8px 14px;
+  border-radius: 8px; background: var(--green); color: var(--canvas); font-size: 12px;
+  font-weight: 600; opacity: 0; pointer-events: none; transition: opacity 0.2s;
+}
+.toast.on { opacity: 1; }
+</style>
+</head>
+<body>
+  <div class="hero">
+    <p class="eyebrow">商业财务与税务 · iOS & Android</p>
+    <h1>OpenBizBooks 开源商用记账</h1>
+    <p class="sub">给公司、商业与个体户的免费记账本：实况损益资产报表、报税助手、开票与工资管理、多人协作账本，支持美加优化报税表一键导出。</p>
+    <div class="actions"><button class="btn btn-primary" onclick="go('https://openbizbooks.com/')">打开 OpenBizBooks 官网</button>
+<button class="btn " onclick="go('https://apps.apple.com/ca/app/joshmoney/id6780067998?uo=4')">iOS App Store 获取</button>
+<button class="btn " onclick="go('https://play.google.com/store/apps/details?id=ca.joshmoney.app')">Google Play 获取</button>
+<button class="btn " onclick="copyLink('https://openbizbooks.com/')">复制下载链接发手机</button></div>
+  </div>
+  
+  <div class="grid"><div class="card"><h3>实况财务报表</h3><p>收入支出、应收应付、现金流实时汇总，随时掌握经营状况。</p></div>
+<div class="card"><h3>美加报税表优化</h3><p>按北美小企业与个体户税表科目自动归类，报税季一键导出。</p></div>
+<div class="card"><h3>发票 · 工资 · 多人账本</h3><p>内置开票追踪、员工薪资记录与团队分权限协同记账。</p></div></div>
+  <div class="toast" id="toast">已复制链接到剪贴板</div>
+  <script>
+function go(url) {
+  if (window.joshbox && window.joshbox.openExternal) {
+    window.joshbox.openExternal(url);
+  } else {
+    window.open(url, '_blank');
+  }
+}
+function copyLink(url) {
+  if (window.joshbox && window.joshbox.copyText) {
+    window.joshbox.copyText(url);
+  } else if (navigator.clipboard) {
+    navigator.clipboard.writeText(url);
+  }
+  const t = document.getElementById('toast');
+  if (t) { t.classList.add('on'); setTimeout(() => t.classList.remove('on'), 1600); }
+}
+
+</script>
+</body>
+</html>

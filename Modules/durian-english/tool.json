@@ -1,0 +1,25 @@
+{
+  "id": "durian-english",
+  "name": "榴莲英语 Durian English",
+  "version": "1.1.0",
+  "kind": "web",
+  "runtime": "link",
+  "category": "英语学习",
+  "icon": "waveform.and.mic",
+  "eyebrow": "四阶美语对话课程 · Web & iOS",
+  "summary": "274 课今日美国生活真实对话（A1–B2 四阶）：逐句音频、录音对比与离线随身听",
+  "description": "274 课发生在今天美国的真实生活对话，A1–B2 四阶进阶；听、跟读、背——逐句高清音频、录音对比纠音、离线随身听。",
+  "source": "official",
+  "audience": "public",
+  "homepage": "https://durianenglish.joshlabs.app/",
+  "webEntry": "index.html",
+  "links": [
+    { "label": "打开榴莲英语官网", "url": "https://durianenglish.joshlabs.app/", "primary": true },
+    { "label": "iOS App Store 下载", "url": "https://apps.apple.com/app/id6809924643", "primary": false }
+  ],
+  "highlights": [
+    { "title": "274 课当代美语场景", "detail": "告别陈旧教科书套话，全覆盖北美日常衣食住行、职场与社交高频表达。" },
+    { "title": "逐句影子跟读与录音对比", "detail": "听完原声立即录下自己的发音同屏比对，练出肌肉记忆。" },
+    { "title": "A1–B2 完整进阶阶梯", "detail": "从零基础生存口语一路打通到流利长对话表达。" }
+  ]
+}

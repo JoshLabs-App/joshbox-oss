@@ -1,0 +1,25 @@
+{
+  "id": "selah",
+  "name": "Selah.my 安静小憩",
+  "version": "1.1.0",
+  "kind": "web",
+  "runtime": "native",
+  "category": "专注与生活",
+  "icon": "leaf.fill",
+  "eyebrow": "原生零打扰呼吸计时 · macOS & iOS",
+  "summary": "桌面原生安静呼吸计时器 + 离线自然环境声 App（零 WebView、无通知打扰）",
+  "description": "工作间隙的安静歇息站：内置纯原生 SwiftUI 极简小憩倒计时器（零内存膨胀），同时提供 Selah.my 移动端离线高清自然声景与温和计时。",
+  "source": "official",
+  "audience": "public",
+  "homepage": "https://joshlabs.app/selah-my/",
+  "webEntry": "index.html",
+  "links": [
+    { "label": "iOS App Store 获取", "url": "https://apps.apple.com/app/id6801122212", "primary": true },
+    { "label": "打开 Selah.my 独立子站", "url": "https://joshlabs.app/selah-my/", "primary": false }
+  ],
+  "highlights": [
+    { "title": "零打扰设计", "detail": "不弹营销推送、不制造连胜焦虑，只在你想停下来时安静陪伴。" },
+    { "title": "离线高清自然声景", "detail": "雨声、林风、溪流与篝火保存在本地，飞行模式下同样秒开。" },
+    { "title": "温和结束不惊吓", "detail": "计时结束柔和提示收尾，告别刺耳闹钟。" }
+  ]
+}

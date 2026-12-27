@@ -1,0 +1,14 @@
+{
+  "id": "system-monitor",
+  "name": "本机资源负载",
+  "version": "1.1.0",
+  "kind": "app",
+  "category": "系统监控",
+  "icon": "gauge.with.dots.needle.67percent",
+  "summary": "原生 Darwin/IOKit 本机 CPU、内存、GPU、磁盘与网络实时负载大屏",
+  "description": "独立原生 macOS 子应用（约 2.9 MB），按需下载安装至 ~/Applications/JoshBox/，无需管理员密码，Spotlight 可直接搜索启动，卸载时一键清空。",
+  "source": "official",
+  "audience": "public",
+  "appBundleName": "JOSH本机资源负载.app",
+  "sourceAppPath": "build/apps/JOSH本机资源负载.app"
+}

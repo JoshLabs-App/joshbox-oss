@@ -1,0 +1,14 @@
+{
+  "id": "omb-usage-monitor",
+  "name": "OMB 消耗监控",
+  "version": "1.0.0",
+  "kind": "app",
+  "category": "系统监控",
+  "icon": "chart.bar.xaxis",
+  "summary": "菜单栏轻看各群用量与费用",
+  "description": "纯原生 SwiftUI 菜单栏驻留子应用（零 WebKit、静置 0% CPU），支持按群聊与机器人拆解新输入、缓存读取、输出及混合/订阅计费，按需安装至 ~/Applications/JoshBox/。",
+  "source": "official",
+  "audience": "owner",
+  "appBundleName": "JOSH群聊消耗监控.app",
+  "sourceAppPath": "build/apps/JOSH群聊消耗监控.app"
+}

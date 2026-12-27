@@ -1,0 +1,26 @@
+{
+  "id": "jietuyi",
+  "name": "截图译",
+  "version": "1.1.0",
+  "kind": "web",
+  "runtime": "link",
+  "category": "英语学习",
+  "icon": "text.viewfinder",
+  "eyebrow": "即截即译 · 语境生词本 · iOS & Android",
+  "summary": "截一张图即刻中英双语对照，点任意单词查释义、听发音并自动存入生词本",
+  "description": "遇到看不懂的外文界面或长文，截个图即可整段中英对照；点击任意单词查看语境释义与地道发音，查过的词连同原句自动归档进生词本。",
+  "source": "official",
+  "audience": "public",
+  "homepage": "https://joshlabs.app/jietuyi/",
+  "webEntry": "index.html",
+  "links": [
+    { "label": "查看产品独立子站", "url": "https://joshlabs.app/jietuyi/", "primary": true },
+    { "label": "iOS App Store 获取", "url": "https://apps.apple.com/app/id6812111067", "primary": false },
+    { "label": "下载 Android 安装包 (.apk)", "url": "https://jietuyi-media.joshlabs.app/download.html", "primary": false }
+  ],
+  "highlights": [
+    { "title": "整段中英对照", "detail": "自动识别截图段落排版，左原文右译文清晰易读。" },
+    { "title": "点词即查 + 真人发音", "detail": "阅读中轻点任意生词即可听发音、看当前语境下的精准词义。" },
+    { "title": "连词带句存生词本", "detail": "每次点查自动附带原句保存，告别孤立背单词。" }
+  ]
+}

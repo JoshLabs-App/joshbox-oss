@@ -1,0 +1,39 @@
+{
+  "id": "keep-awake",
+  "name": "合盖常运行",
+  "version": "1.1.0",
+  "kind": "command",
+  "runtime": "builtin",
+  "category": "系统控制",
+  "icon": "laptopcomputer.and.arrow.down",
+  "summary": "一键切换 MacBook 合盖不休眠，实时显示当前电源策略状态",
+  "description": "免安装即点即用。通过 macOS 原生 pmset 控制 SleepDisabled，并实时探测当前电源状态；切换时弹出系统原生管理员授权框，零后台驻留守护进程。",
+  "source": "official",
+  "audience": "public",
+  "statusCommand": {
+    "script": "run.sh",
+    "args": ["status"]
+  },
+  "actions": [
+    {
+      "id": "enable",
+      "label": "开启合盖常运行",
+      "icon": "bolt.fill",
+      "style": "primary",
+      "script": "run.sh",
+      "args": ["enable"],
+      "requiresAdmin": true,
+      "refreshStatusAfter": true
+    },
+    {
+      "id": "disable",
+      "label": "恢复默认休眠",
+      "icon": "moon.zzz.fill",
+      "style": "secondary",
+      "script": "run.sh",
+      "args": ["disable"],
+      "requiresAdmin": true,
+      "refreshStatusAfter": true
+    }
+  ]
+}

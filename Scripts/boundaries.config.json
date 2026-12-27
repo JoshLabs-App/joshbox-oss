@@ -1,0 +1,10 @@
+{
+  "maxLines": 800,
+  "scan": ["SyncWorker/src", "SyncWorker/test", "Scripts", "Modules"],
+  "skip": "(^|/)(node_modules|\\.wrangler|dist|build|\\.build)(/|$)",
+  "aliases": {},
+  "rules": [
+    ["SyncWorker/", ["Sources/", "Windows/", "Modules/", "Scripts/"], "同步 Worker 不得引用 macOS / Windows 壳、模块或工程脚本"],
+    ["Modules/", ["SyncWorker/", "Scripts/"], "功能模块不得直接引用同步后端或工程脚本"]
+  ]
+}

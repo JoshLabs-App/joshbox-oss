@@ -1,0 +1,57 @@
+{
+  "id": "build-cleaner",
+  "name": "清理构建产物",
+  "version": "1.1.1",
+  "kind": "command",
+  "runtime": "builtin",
+  "category": "磁盘清理",
+  "icon": "trash.slash",
+  "summary": "按项目活跃度智能回收 build/dist/DerivedData/node_modules，支持移入废纸篓防误删",
+  "description": "免安装即点即用。采用三档安全策略与路径越界红线保护：1) 零代价产物立即回收；2) 本地编译产物与依赖缓存仅在项目沉寂超过设定天数后才回收。支持 .no-clean 保护标记，推荐优先「移入废纸篓」可随时后悔恢复。",
+  "source": "official",
+  "audience": "owner",
+  "fields": [
+    {
+      "id": "root",
+      "label": "扫描根目录",
+      "type": "directory",
+      "defaultValue": "$HOME/Desktop/APP",
+      "help": "扫描该目录下的一级子项目（禁止填系统根目录或家目录顶层）；含 .no-clean 的项目自动跳过。"
+    },
+    {
+      "id": "stale_days",
+      "label": "项目沉寂天数阈值",
+      "type": "number",
+      "defaultValue": "3",
+      "help": "源码超过该天数未修改的项目，才会回收其编译产物与依赖缓存。"
+    }
+  ],
+  "actions": [
+    {
+      "id": "preview",
+      "label": "预览扫描（安全）",
+      "icon": "magnifyingglass",
+      "style": "primary",
+      "script": "clean.sh",
+      "args": ["--preview"]
+    },
+    {
+      "id": "trash",
+      "label": "移入废纸篓（可恢复）",
+      "icon": "arrow.uturn.backward.circle",
+      "style": "secondary",
+      "script": "clean.sh",
+      "args": ["--trash"],
+      "confirmMessage": "将符合条件的构建产物移入 macOS 废纸篓（可在访达废纸篓中随时恢复）。确定继续吗？"
+    },
+    {
+      "id": "real",
+      "label": "彻底删除",
+      "icon": "trash.fill",
+      "style": "destructive",
+      "script": "clean.sh",
+      "args": ["--real"],
+      "confirmMessage": "确认直接彻底删除所选目录下的构建产物吗？建议先运行「预览扫描」核对列表。"
+    }
+  ]
+}

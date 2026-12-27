@@ -1,0 +1,423 @@
+{
+  "schemaVersion": 2,
+  "name": "JoshBox 官方精选目录",
+  "updatedAt": "2026-12-13T00:32:48Z",
+  "publicKey": "0d50029e1d2654f2fd1d254fe0369be3631a43a3ffef9550698a285e6b01d794",
+  "signature": "e3cb8689a4342131a97cb333b81e025e2609e7464fe098f625efc3595a1db9754c57f7f88da6621b0f34ffac94a09bb6dc736553b5ca9364d2de87ba488e2c0d",
+  "latestHost": {
+    "version": "0.3.3",
+    "macDownloadURL": "https://joshlabs.app/joshbox/download/JoshBox-0.3.3.dmg",
+    "winDownloadURL": "https://joshlabs.app/joshbox/download/JoshBox-Windows.exe",
+    "macAppZipURL": "https://joshlabs.app/joshbox/download/JoshBox-macOS.app.zip",
+    "macSha256": "3a143bcff9d70d246de84ebf1776841283837883198a536364adbc2e02c40654",
+    "winSha256": "e889b3683c7fe08c5a763e57dc2fa84db1ece7244f2f9bdd02c7cb9cb607fbc6"
+  },
+  "tools": [
+    {
+      "id": "build-cleaner",
+      "name": "清理构建产物",
+      "summary": "按项目活跃度智能回收 build/dist/DerivedData/node_modules，支持移入废纸篓防误删",
+      "description": "免安装即点即用。采用三档安全策略与路径越界红线保护：1) 零代价产物立即回收；2) 本地编译产物与依赖缓存仅在项目沉寂超过设定天数后才回收。支持 .no-clean 保护标记，推荐优先「移入废纸篓」可随时后悔恢复。",
+      "category": "磁盘清理",
+      "kind": "command",
+      "runtime": "builtin",
+      "icon": "trash.slash",
+      "version": "1.1.0",
+      "sizeBytes": 4706,
+      "downloadURL": "https://joshlabs.app/joshbox/packages/build-cleaner-1.1.0.zip",
+      "sha256": "9d73cd7ec64ecbaa4820021e3c905b09bfbeb87e002a217527d393bbbb4461a9",
+      "source": "official",
+      "homepage": null,
+      "minMacOS": "14.0",
+      "appBundleName": null,
+      "audience": "owner"
+    },
+    {
+      "id": "cabinet-x",
+      "name": "Cabinet X 厨房设计",
+      "summary": "AI 厨房与橱柜改造设计：拍一张实景照，秒出门型与材质前后对比效果图",
+      "description": "上传现场厨房照片，自由搭配门型、饰面与台面材质，即时生成改造前后高清对比图，助力设计师、展厅与业主快速定稿。",
+      "category": "商业与效率",
+      "kind": "web",
+      "runtime": "link",
+      "icon": "house.and.flag.fill",
+      "version": "1.1.0",
+      "sizeBytes": 5846,
+      "downloadURL": "https://joshlabs.app/joshbox/packages/cabinet-x-1.1.0.zip",
+      "sha256": "556ffebd73e088c1d9df4c5869c56331bc74df38f72fd20d469f91738e9a68fc",
+      "source": "official",
+      "homepage": "https://cabinetx.app/",
+      "minMacOS": "14.0",
+      "appBundleName": null,
+      "eyebrow": "AI 空间与橱柜设计 · Web / iOS / Android",
+      "links": [
+        {
+          "label": "启动在线设计工作台",
+          "url": "https://cabinetx.app/",
+          "primary": true
+        },
+        {
+          "label": "打开产品介绍页",
+          "url": "https://joshlabs.app/cabinet-x/",
+          "primary": false
+        },
+        {
+          "label": "iOS App Store",
+          "url": "https://apps.apple.com/app/id6785025926",
+          "primary": false
+        },
+        {
+          "label": "Google Play",
+          "url": "https://play.google.com/store/apps/details?id=com.cabinetx.app",
+          "primary": false
+        }
+      ],
+      "highlights": [
+        {
+          "title": "实景照片直出效果图",
+          "detail": "保留原有厨房结构与采光，精准替换橱柜门板造型与色彩。"
+        },
+        {
+          "title": "展厅与客户秒级分享",
+          "detail": "一键生成改造前后对比链接，支持手机端与平板现场演示。"
+        },
+        {
+          "title": "全平台无缝衔接",
+          "detail": "网页端大屏出图，iOS 与 Android 随手拍照上传。"
+        }
+      ]
+    },
+    {
+      "id": "disk-cleaner",
+      "name": "安全清理磁盘",
+      "summary": "离线安全回收旧开发缓存与已合并的临时 Git worktree（含进程与占用检查）",
+      "description": "免安装内置安全磁盘清理引擎：带进程占用、Git 合并状态、年龄与依赖四重检查。默认先预览可回收项目，确认无误后再执行清理，不联网、无后台常驻。",
+      "category": "磁盘清理",
+      "kind": "command",
+      "runtime": "builtin",
+      "icon": "internaldrive",
+      "version": "1.1.0",
+      "sizeBytes": 11347,
+      "downloadURL": "https://joshlabs.app/joshbox/packages/disk-cleaner-1.1.0.zip",
+      "sha256": "1d696cdf7766033b977cd52df06b658828c66330fad0cd4e40bae49391d8154a",
+      "source": "official",
+      "homepage": null,
+      "minMacOS": "14.0",
+      "appBundleName": null,
+      "audience": "owner"
+    },
+    {
+      "id": "durian-english",
+      "name": "榴莲英语 Durian English",
+      "summary": "274 课今日美国生活真实对话（A1–B2 四阶）：逐句音频、录音对比与离线随身听",
+      "description": "274 课发生在今天美国的真实生活对话，A1–B2 四阶进阶；听、跟读、背——逐句高清音频、录音对比纠音、离线随身听。",
+      "category": "英语学习",
+      "kind": "web",
+      "runtime": "link",
+      "icon": "waveform.and.mic",
+      "version": "1.1.0",
+      "sizeBytes": 5767,
+      "downloadURL": "https://joshlabs.app/joshbox/packages/durian-english-1.1.0.zip",
+      "sha256": "5d0d136b304c2d16cac57865003edeee19ead7cbc35179db5b29b4f9a2b6a39a",
+      "source": "official",
+      "homepage": "https://durianenglish.joshlabs.app/",
+      "minMacOS": "14.0",
+      "appBundleName": null,
+      "eyebrow": "四阶美语对话课程 · Web & iOS",
+      "links": [
+        {
+          "label": "打开榴莲英语官网",
+          "url": "https://durianenglish.joshlabs.app/",
+          "primary": true
+        },
+        {
+          "label": "iOS App Store 下载",
+          "url": "https://apps.apple.com/app/id6809924643",
+          "primary": false
+        }
+      ],
+      "highlights": [
+        {
+          "title": "274 课当代美语场景",
+          "detail": "告别陈旧教科书套话，全覆盖北美日常衣食住行、职场与社交高频表达。"
+        },
+        {
+          "title": "逐句影子跟读与录音对比",
+          "detail": "听完原声立即录下自己的发音同屏比对，练出肌肉记忆。"
+        },
+        {
+          "title": "A1–B2 完整进阶阶梯",
+          "detail": "从零基础生存口语一路打通到流利长对话表达。"
+        }
+      ]
+    },
+    {
+      "id": "jietuyi",
+      "name": "截图译",
+      "summary": "截一张图即刻中英双语对照，点任意单词查释义、听发音并自动存入生词本",
+      "description": "遇到看不懂的外文界面或长文，截个图即可整段中英对照；点击任意单词查看语境释义与地道发音，查过的词连同原句自动归档进生词本。",
+      "category": "英语学习",
+      "kind": "web",
+      "runtime": "link",
+      "icon": "text.viewfinder",
+      "version": "1.1.0",
+      "sizeBytes": 5783,
+      "downloadURL": "https://joshlabs.app/joshbox/packages/jietuyi-1.1.0.zip",
+      "sha256": "5ffb17fb6714f07537c21b725516f5e49a0d25bbc853b4716e4777d214d1d36a",
+      "source": "official",
+      "homepage": "https://joshlabs.app/jietuyi/",
+      "minMacOS": "14.0",
+      "appBundleName": null,
+      "eyebrow": "即截即译 · 语境生词本 · iOS & Android",
+      "links": [
+        {
+          "label": "查看产品独立子站",
+          "url": "https://joshlabs.app/jietuyi/",
+          "primary": true
+        },
+        {
+          "label": "iOS App Store 获取",
+          "url": "https://apps.apple.com/app/id6812111067",
+          "primary": false
+        },
+        {
+          "label": "下载 Android 安装包 (.apk)",
+          "url": "https://jietuyi-media.joshlabs.app/download.html",
+          "primary": false
+        }
+      ],
+      "highlights": [
+        {
+          "title": "整段中英对照",
+          "detail": "自动识别截图段落排版，左原文右译文清晰易读。"
+        },
+        {
+          "title": "点词即查 + 真人发音",
+          "detail": "阅读中轻点任意生词即可听发音、看当前语境下的精准词义。"
+        },
+        {
+          "title": "连词带句存生词本",
+          "detail": "每次点查自动附带原句保存，告别孤立背单词。"
+        }
+      ]
+    },
+    {
+      "id": "joshmoney",
+      "name": "JoshMoney 记账报税",
+      "summary": "企业、个体户与商业免费记账本：实况报表、发票工资、美加报税表导出",
+      "description": "给公司、商业与个体户的免费记账本：实况损益资产报表、报税助手、开票与工资管理、多人协作账本，支持美加优化报税表一键导出。",
+      "category": "商业与效率",
+      "kind": "web",
+      "runtime": "link",
+      "icon": "dollarsign.circle.fill",
+      "version": "1.1.0",
+      "sizeBytes": 5810,
+      "downloadURL": "https://joshlabs.app/joshbox/packages/joshmoney-1.1.0.zip",
+      "sha256": "ebb9ca59337c18461033a2db836ccb7cd1dc23e8eb72c6366c1fd9f198932be9",
+      "source": "official",
+      "homepage": "https://joshlabs.app/joshmoney/",
+      "minMacOS": "14.0",
+      "appBundleName": null,
+      "eyebrow": "商业财务与税务 · Web / iOS / Android",
+      "links": [
+        {
+          "label": "打开 JoshMoney 官方子站",
+          "url": "https://joshlabs.app/joshmoney/",
+          "primary": true
+        },
+        {
+          "label": "iOS App Store 获取",
+          "url": "https://apps.apple.com/ca/app/joshmoney/id6780067998?uo=4",
+          "primary": false
+        },
+        {
+          "label": "Google Play 获取",
+          "url": "https://play.google.com/store/apps/details?id=ca.joshmoney.app",
+          "primary": false
+        }
+      ],
+      "highlights": [
+        {
+          "title": "实况财务报表",
+          "detail": "收入支出、应收应付、现金流实时汇总，随时掌握经营状况。"
+        },
+        {
+          "title": "美加报税表优化",
+          "detail": "按北美小企业与个体户税表科目自动归类，报税季一键导出。"
+        },
+        {
+          "title": "发票 · 工资 · 多人账本",
+          "detail": "内置开票追踪、员工薪资记录与团队分权限协同记账。"
+        }
+      ]
+    },
+    {
+      "id": "keep-awake",
+      "name": "合盖常运行",
+      "summary": "一键切换 MacBook 合盖不休眠，实时显示当前电源策略状态",
+      "description": "免安装即点即用。通过 macOS 原生 pmset 控制 SleepDisabled，并实时探测当前电源状态；切换时弹出系统原生管理员授权框，零后台驻留守护进程。",
+      "category": "系统控制",
+      "kind": "command",
+      "runtime": "builtin",
+      "icon": "laptopcomputer.and.arrow.down",
+      "version": "1.1.0",
+      "sizeBytes": 2043,
+      "downloadURL": "https://joshlabs.app/joshbox/packages/keep-awake-1.1.0.zip",
+      "sha256": "e80004c9066e851a704d0547cd38f38993ea774f35ccf69357d4734ff1fbd3be",
+      "source": "official",
+      "homepage": null,
+      "minMacOS": "14.0",
+      "appBundleName": null
+    },
+    {
+      "id": "omb-usage-monitor",
+      "name": "OMB 消耗监控",
+      "summary": "菜单栏轻看各群用量与费用",
+      "description": "纯原生 SwiftUI 菜单栏驻留子应用（零 WebKit、静置 0% CPU），支持按群聊与机器人拆解新输入、缓存读取、输出及混合/订阅计费，按需安装至 ~/Applications/JoshBox/。",
+      "category": "系统监控",
+      "kind": "app",
+      "runtime": "app",
+      "icon": "chart.bar.xaxis",
+      "version": "1.0.0",
+      "sizeBytes": 151269,
+      "downloadURL": "https://joshlabs.app/joshbox/packages/omb-usage-monitor-1.0.0.zip",
+      "sha256": "c768fc386dba074b908c94ee12b6ee9f631c1ed8f73a165d00a5b0c4b58bce69",
+      "source": "official",
+      "homepage": null,
+      "minMacOS": "14.0",
+      "appBundleName": "JOSH群聊消耗监控.app",
+      "audience": "owner"
+    },
+    {
+      "id": "photoporter",
+      "name": "PhotoPorter 收箱",
+      "summary": "局域网相册与文件高速收箱机：扫码配对，兼容安卓与 iPhone PhotoPorter 发送端",
+      "description": "原生 SwiftUI 轻量收箱机（不常驻后台）。局域网内接收安卓/iPhone 传来的照片、视频与手选文件，落盘前强制校验 SHA-256，支持 mDNS (_phonexfer._tcp) 自动重绑，按需安装至 ~/Applications/JoshBox/。",
+      "category": "局域网传输",
+      "kind": "app",
+      "runtime": "app",
+      "icon": "photo.on.rectangle.angled",
+      "version": "1.0.4",
+      "sizeBytes": 214633,
+      "downloadURL": "https://joshlabs.app/joshbox/packages/photoporter-1.0.4.zip",
+      "sha256": "edbb922e7a70a24d941239fd86e5318d88c43f4bc1b39c25661cacb1f501506a",
+      "source": "official",
+      "homepage": null,
+      "minMacOS": "14.0",
+      "appBundleName": "PhotoPorterMac.app"
+    },
+    {
+      "id": "selah",
+      "name": "Selah.my 安静小憩",
+      "summary": "桌面原生安静呼吸计时器 + 离线自然环境声 App（零 WebView、无通知打扰）",
+      "description": "工作间隙的安静歇息站：内置纯原生 SwiftUI 极简小憩倒计时器（零内存膨胀），同时提供 Selah.my 移动端离线高清自然声景与温和计时。",
+      "category": "专注与生活",
+      "kind": "web",
+      "runtime": "native",
+      "icon": "leaf.fill",
+      "version": "1.1.0",
+      "sizeBytes": 6480,
+      "downloadURL": "https://joshlabs.app/joshbox/packages/selah-1.1.0.zip",
+      "sha256": "8d931311bc4f1bd4dd81e92728f11dad7f15f72c4f1bcad208871dec601200c8",
+      "source": "official",
+      "homepage": "https://joshlabs.app/selah-my/",
+      "minMacOS": "14.0",
+      "appBundleName": null,
+      "eyebrow": "原生零打扰呼吸计时 · macOS & iOS",
+      "links": [
+        {
+          "label": "iOS App Store 获取",
+          "url": "https://apps.apple.com/app/id6801122212",
+          "primary": true
+        },
+        {
+          "label": "打开 Selah.my 独立子站",
+          "url": "https://joshlabs.app/selah-my/",
+          "primary": false
+        }
+      ],
+      "highlights": [
+        {
+          "title": "零打扰设计",
+          "detail": "不弹营销推送、不制造连胜焦虑，只在你想停下来时安静陪伴。"
+        },
+        {
+          "title": "离线高清自然声景",
+          "detail": "雨声、林风、溪流与篝火保存在本地，飞行模式下同样秒开。"
+        },
+        {
+          "title": "温和结束不惊吓",
+          "detail": "计时结束柔和提示收尾，告别刺耳闹钟。"
+        }
+      ]
+    },
+    {
+      "id": "system-monitor",
+      "name": "本机资源负载",
+      "summary": "原生 Darwin/IOKit 本机 CPU、内存、GPU、磁盘与网络实时负载大屏",
+      "description": "独立原生 macOS 子应用（约 2.9 MB），按需下载安装至 ~/Applications/JoshBox/，无需管理员密码，Spotlight 可直接搜索启动，卸载时一键清空。",
+      "category": "系统监控",
+      "kind": "app",
+      "runtime": "app",
+      "icon": "gauge.with.dots.needle.67percent",
+      "version": "1.1.0",
+      "sizeBytes": 1736053,
+      "downloadURL": "https://joshlabs.app/joshbox/packages/system-monitor-1.1.0.zip",
+      "sha256": "8996f397a886806594d41665f94e855cdd4b1bf354e1279f62e22f9e358e77c2",
+      "source": "official",
+      "homepage": null,
+      "minMacOS": "14.0",
+      "appBundleName": "JOSH本机资源负载.app"
+    },
+    {
+      "id": "unlearn-english",
+      "name": "别学英语 & English +1",
+      "summary": "《十年之约》剧情化英语 RPG 游戏 + 80 课核心动词到雅思写作网页课",
+      "description": "在多伦多街头用英语对话推进《十年之约》全配音剧情，或直接进入 English +1 完成从核心动词到雅思写作的 80 节实战演练。",
+      "category": "英语学习",
+      "kind": "web",
+      "runtime": "link",
+      "icon": "gamecontroller.fill",
+      "version": "1.1.0",
+      "sizeBytes": 5814,
+      "downloadURL": "https://joshlabs.app/joshbox/packages/unlearn-english-1.1.0.zip",
+      "sha256": "9cdde7db20cd27e8e8c8114f55232edbaf9983a47e20f7f945be12587dbf7f60",
+      "source": "official",
+      "homepage": "https://unlearn-eng.pages.dev/",
+      "minMacOS": "14.0",
+      "appBundleName": null,
+      "eyebrow": "剧情养成 RPG + 80 课体系训练 · Web & iOS",
+      "links": [
+        {
+          "label": "启动《别学英语》网页版",
+          "url": "https://unlearn-eng.pages.dev/",
+          "primary": true
+        },
+        {
+          "label": "启动 English +1 (80课网页版)",
+          "url": "https://joshlabs.app/english/",
+          "primary": false
+        },
+        {
+          "label": "《别学英语》iOS App Store",
+          "url": "https://apps.apple.com/app/id6808794026",
+          "primary": false
+        }
+      ],
+      "highlights": [
+        {
+          "title": "《十年之约》剧情驱动",
+          "detail": "不再枯燥刷题，每一次英文回话直接决定剧情走向与角色关系。"
+        },
+        {
+          "title": "English +1 八十节体系课",
+          "detail": "从高频核心动词、口语造句一路练到严谨写作框架，进度保存在本机。"
+        },
+        {
+          "title": "免注册即点即玩",
+          "detail": "桌面浏览器与手机端均可随时接续学习。"
+        }
+      ]
+    }
+  ]
+}

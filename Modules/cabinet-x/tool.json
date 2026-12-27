@@ -1,0 +1,27 @@
+{
+  "id": "cabinet-x",
+  "name": "Cabinet X 厨房设计",
+  "version": "1.1.0",
+  "kind": "web",
+  "runtime": "link",
+  "category": "商业与效率",
+  "icon": "house.and.flag.fill",
+  "eyebrow": "AI 空间与橱柜设计 · Web / iOS / Android",
+  "summary": "AI 厨房与橱柜改造设计：拍一张实景照，秒出门型与材质前后对比效果图",
+  "description": "上传现场厨房照片，自由搭配门型、饰面与台面材质，即时生成改造前后高清对比图，助力设计师、展厅与业主快速定稿。",
+  "source": "official",
+  "audience": "public",
+  "homepage": "https://cabinetx.app/",
+  "webEntry": "index.html",
+  "links": [
+    { "label": "启动在线设计工作台", "url": "https://cabinetx.app/", "primary": true },
+    { "label": "打开产品介绍页", "url": "https://joshlabs.app/cabinet-x/", "primary": false },
+    { "label": "iOS App Store", "url": "https://apps.apple.com/app/id6785025926", "primary": false },
+    { "label": "Google Play", "url": "https://play.google.com/store/apps/details?id=com.cabinetx.app", "primary": false }
+  ],
+  "highlights": [
+    { "title": "实景照片直出效果图", "detail": "保留原有厨房结构与采光，精准替换橱柜门板造型与色彩。" },
+    { "title": "展厅与客户秒级分享", "detail": "一键生成改造前后对比链接，支持手机端与平板现场演示。" },
+    { "title": "全平台无缝衔接", "detail": "网页端大屏出图，iOS 与 Android 随手拍照上传。" }
+  ]
+}

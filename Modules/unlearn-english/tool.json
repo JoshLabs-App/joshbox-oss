@@ -1,0 +1,26 @@
+{
+  "id": "unlearn-english",
+  "name": "别学英语 & English +1",
+  "version": "1.1.0",
+  "kind": "web",
+  "runtime": "link",
+  "category": "英语学习",
+  "icon": "gamecontroller.fill",
+  "eyebrow": "剧情养成 RPG + 80 课体系训练 · Web & iOS",
+  "summary": "《十年之约》剧情化英语 RPG 游戏 + 80 课核心动词到雅思写作网页课",
+  "description": "在多伦多街头用英语对话推进《十年之约》全配音剧情，或直接进入 English +1 完成从核心动词到雅思写作的 80 节实战演练。",
+  "source": "official",
+  "audience": "public",
+  "homepage": "https://unlearn-eng.pages.dev/",
+  "webEntry": "index.html",
+  "links": [
+    { "label": "启动《别学英语》网页版", "url": "https://unlearn-eng.pages.dev/", "primary": true },
+    { "label": "启动 English +1 (80课网页版)", "url": "https://joshlabs.app/english/", "primary": false },
+    { "label": "《别学英语》iOS App Store", "url": "https://apps.apple.com/app/id6808794026", "primary": false }
+  ],
+  "highlights": [
+    { "title": "《十年之约》剧情驱动", "detail": "不再枯燥刷题，每一次英文回话直接决定剧情走向与角色关系。" },
+    { "title": "English +1 八十节体系课", "detail": "从高频核心动词、口语造句一路练到严谨写作框架，进度保存在本机。" },
+    { "title": "免注册即点即玩", "detail": "桌面浏览器与手机端均可随时接续学习。" }
+  ]
+}
