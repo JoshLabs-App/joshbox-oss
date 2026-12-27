@@ -101,3 +101,7 @@ See also: [SECURITY.md](SECURITY.md) · [CONTRIBUTING.md](CONTRIBUTING.md)
 # 3. 校验 SyncWorker 语法
 node --input-type=module --check < SyncWorker/src/index.js
 ```
+
+---
+
+**JoshBox 官网 / Official site: [https://joshlabs.app/joshbox/](https://joshlabs.app/joshbox/)** · Built by [JoshLabs](https://joshlabs.app)
