@@ -43,7 +43,7 @@ jobs:
 
   swift:
     name: Swift 编译与单测 (macOS)
-    runs-on: macos-14
+    runs-on: macos-latest
     timeout-minutes: 15
     steps:
       - name: 检出代码
